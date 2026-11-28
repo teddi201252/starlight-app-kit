@@ -297,11 +297,21 @@ uint64_t peos_hwinfo(uint64_t *ram_total, uint64_t *ram_free,
                      uint64_t *disk_total, uint64_t *disk_free);
 int64_t peos_hwinfo_report(char *buf, size_t len);
 uint64_t peos_brk(uint64_t addr);
+/* Anonymous private memory: the address, or -1. prot 0 (no access) reserves
+ * the range without pages: touching it is a fault until peos_mprotect makes
+ * parts of it usable, and those parts get their pages at the first touch
+ * (PCSX2 plan, phase 1). PEOS_MAP_FIXED: exactly at addr, on free room or
+ * over reservations and views (they go; the new memory is lazy there too),
+ * never over memory mapped with access at once or other pages. */
 uint64_t peos_mmap(uint64_t addr, uint64_t len, uint64_t prot, uint64_t flags);
 uint64_t peos_munmap(uint64_t addr, uint64_t len);
-/* Pages of this program's own memory (from peos_mmap) become PEOS_PROT_READ,
- * READ|WRITE or READ|EXEC, never WRITE and EXEC together: 0, or -1 (needs
- * the "jit" capability; shared memory refused). */
+/* Pages of this program's own memory (peos_mmap, peos_shm_view) become
+ * PEOS_PROT_READ, READ|WRITE, READ|EXEC (the "jit" capability) or 0 (no
+ * access: pages already touched keep their content, unreachable), never
+ * WRITE and EXEC together. Views take 0, READ or READ|WRITE. 0; -1 refused
+ * (rights, W^X, no "jit", too many zones, memory the kernel lent); or
+ * PEOS_MPROTECT_NOT_MAPPED: some of the range is not mmap memory. */
+#define PEOS_MPROTECT_NOT_MAPPED (-2)
 int64_t peos_mprotect(uint64_t addr, uint64_t len, uint64_t prot);
 // Pages of an anonymous mapping (SYS_MRELEASE): PEOS_MRELEASE_OUT gives their
 // memory back but keeps the range reserved (touching it then is a fault);
@@ -318,6 +328,16 @@ int64_t peos_shm_create_fd(size_t len);
 int64_t peos_shm_map_fd(int64_t fd, peos_shm_map_t *out);
 /* Let `pid` and its descendants map an id-based object (creator only). */
 int64_t peos_shm_allow(uint64_t id, uint64_t pid);
+/* A view of the bytes [off, off+len) of a shared memory descriptor (off a
+ * multiple of 4096) at addr: the address, or -1. PEOS_MAP_FIXED: exactly at
+ * addr, over a reservation, anonymous memory or other views (gone); 0: addr
+ * is a wish. prot 0 (no access until peos_mprotect), PEOS_PROT_READ or
+ * READ|WRITE (a descriptor with PEOS_FD_WR), never EXEC. The same object may be seen at many places; its
+ * pages come at the first touch. peos_munmap ends it. */
+uint64_t peos_shm_view(int64_t fd, uint64_t off, uint64_t addr, uint64_t len, uint64_t prot, uint64_t flags);
+/* The object becomes len bytes (0 too: up to 1 GiB) while nothing maps or
+ * views it; new pages come at the first touch ("shm", PEOS_FD_WR). 0/-1. */
+int64_t peos_shm_resize(int64_t fd, uint64_t len);
 uint64_t peos_fbinfo(peos_fb_info_t *out);
 uint64_t peos_fbpresent(const void *buf, size_t len, uint64_t flags);
 int64_t peos_fbpresent_damage(const void *frame, size_t frame_len,

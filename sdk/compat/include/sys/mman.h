@@ -1,6 +1,7 @@
-/* libpeos-compat: sys/mman.h for ports. Anonymous private memory only
- * (PeOS's mmap); a mapping of a file descriptor fails with ENODEV: the
- * native ways are peos_shm_map_fd and peos_gpu_bo_map. */
+/* libpeos-compat: sys/mman.h for ports. Anonymous private memory (PeOS's
+ * mmap; PROT_NONE reserves without pages), and MAP_SHARED views of shared
+ * memory from shm_open (peos_shm_view). A mapping of a file fails with
+ * ENODEV: the native ways are peos_shm_map_fd and peos_gpu_bo_map. */
 #pragma once
 #include <stddef.h>
 #include <sys/types.h>
@@ -29,6 +30,11 @@ int madvise(void *addr, size_t len, int advice);
 /* PeOS does not swap: memory is always locked in. */
 int mlock(const void *addr, size_t len);
 int munlock(const void *addr, size_t len);
+/* Names live in this program only (PeOS's shared memory has none): enough
+ * for a program that names an object, unlinks it and keeps the descriptor.
+ * The object is 0 bytes until ftruncate. Needs the "shm" capability. */
+int shm_open(const char *name, int oflag, mode_t mode);
+int shm_unlink(const char *name);
 #ifdef __cplusplus
 }
 #endif
