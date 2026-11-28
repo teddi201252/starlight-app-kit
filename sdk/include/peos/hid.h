@@ -17,6 +17,11 @@
  *    descriptor has no report IDs), then the report's bytes as the device
  *    sent them (at most PEOS_HID_REPORT_MAX). Returns the bytes taken, 0
  *    for a report the descriptor does not have.
+ *    A write of exactly sizeof(peos_hid_update_t) bytes (longer than any
+ *    report) is not a report but news about the device: its battery
+ *    (PEOS_HID_UPDATE_BATTERY; a game controller's info changes, and its
+ *    readers get a CONNECT record again). Returns its size, 0 when the
+ *    type is unknown.
  *  - read(): whole peos_hid_output_t records: the reports the kernel wants
  *    sent to the device (the vibration of a controller), oldest first. Wait
  *    with PEOS_WAIT_READ; nothing wakes it otherwise. A reader that does
@@ -50,6 +55,15 @@ typedef struct peos_hid_create_info {
     uint64_t desc;             /* the report descriptor (a pointer) */
     char name[32];             /* NUL-terminated (the device's name) */
 } peos_hid_create_t;           /* 56 bytes */
+
+/* News about the device, written like a report (see write() above). */
+#define PEOS_HID_UPDATE_BATTERY 1u
+
+typedef struct {
+    uint8_t type;              /* PEOS_HID_UPDATE_* */
+    uint8_t battery;           /* 0..100, 255 = not known */
+    uint8_t reserved[PEOS_HID_REPORT_MAX + 6u];   /* 0: the size tells it from a report */
+} peos_hid_update_t;           /* 136 bytes */
 
 /* peos_hid_output_t.type */
 #define PEOS_HID_OUTPUT 2u     /* an output report (HID's report type 2) */

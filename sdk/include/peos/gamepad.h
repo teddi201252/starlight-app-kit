@@ -9,7 +9,9 @@
  *
  * Right after opening, the descriptor holds a CONNECT and a STATE record for
  * every controller already there; then a record each time one comes, goes or
- * changes. A STATE record carries the whole state, so a reader that missed
+ * changes. A CONNECT record for a slot that is already connected means that
+ * its info changed (the battery, for now): the record carries the whole info
+ * again, and the controller's state goes on as it was. A STATE record carries the whole state, so a reader that missed
  * records (queue full) is right again at the next one. Consecutive unread
  * STATE records of a controller whose buttons did not change are merged
  * (the sticks moved): a press is never lost that way.
@@ -21,16 +23,22 @@
  * the library (none such yet).
  *
  * Writing a peos_gamepad_cmd_t to the descriptor sends a command: the
- * vibration, for at most `duration_ms` (capped at
- * PEOS_GAMEPAD_RUMBLE_MAX_MS). When the descriptor that made a controller
- * vibrate is closed, the vibration stops.
+ * vibration, for `duration_ms` (capped at PEOS_GAMEPAD_RUMBLE_MAX_MS): the
+ * kernel stops it when that time ends, whatever the controller does. A new
+ * command replaces the one before, with its own duration (to keep a
+ * controller vibrating, send the command again before it ends). When the
+ * descriptor that made a controller vibrate is closed, the vibration stops.
+ *
+ * The battery: info.battery is 0..100 with PEOS_GAMEPAD_HAS_BATTERY while
+ * the controller tells it, 255 without; when it changes, a CONNECT record
+ * for the slot comes again.
  */
 #include <stdint.h>
 
 #define PEOS_GAMEPAD_MAX 8u            /* controllers at once: slots 0..7 */
 
 /* Record types */
-#define PEOS_GAMEPAD_CONNECT    1u     /* info: a controller came (or was there) */
+#define PEOS_GAMEPAD_CONNECT    1u     /* info: a controller came (or was there), or its info changed */
 #define PEOS_GAMEPAD_DISCONNECT 2u     /* the controller in this slot went */
 #define PEOS_GAMEPAD_STATE      3u     /* state: buttons and axes now */
 

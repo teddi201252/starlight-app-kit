@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "peos/event_abi.h"
+#include "peos/gamepad.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -95,6 +96,14 @@ typedef enum {
     // it is minimized in the dock. Once when the window opens, then at each
     // change. A browser's document.hasFocus() and visibilityState.
     SLUI_EVENT_ACTIVE = 29,
+    // A game controller (SLUI SDK 1.0.33, docs/gamepad-plan.md phase 5),
+    // only to an app that asked with slui_gamepad_listen(1), and only while
+    // its window is the active one. id the slot (0..7), value the record's
+    // type (PEOS_GAMEPAD_CONNECT, _DISCONNECT, _STATE: peos/gamepad.h);
+    // slui_event_gamepad() gives the whole record. When the window becomes
+    // active it gets a CONNECT and a STATE for every controller there; when
+    // it stops being active, a STATE with everything released for each.
+    SLUI_EVENT_GAMEPAD = 30,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -110,7 +119,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 32u
+#define SLUI_SDK_VERSION_PATCH 33u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1190,6 +1199,19 @@ void slui_clipboard_request(void);
 // comes back as SLUI_EVENT_CLIPCMD SLUI_CLIP_PASTE, to ask for and paste
 // ("Paste from the clipboard..." in a menu of the app's, SLUI SDK 1.0.14).
 void slui_clipboard_manager(void);
+
+// Game controllers (SLUI SDK 1.0.33): with on = 1 the app gets
+// SLUI_EVENT_GAMEPAD while its window is active (Starlight reads the
+// controllers; a window in the background sees none). Rumble asks the
+// controller in `slot` to vibrate for duration_ms (at most
+// PEOS_GAMEPAD_RUMBLE_MAX_MS; 0 stops it): only while the window is active,
+// and it stops when the window stops being active or the app ends.
+void slui_gamepad_listen(int on);
+void slui_gamepad_rumble(uint32_t slot, uint16_t low, uint16_t high,
+                         uint16_t left_trigger, uint16_t right_trigger, uint32_t duration_ms);
+// The record of a SLUI_EVENT_GAMEPAD (NULL for any other event): valid until
+// the next event is read. time_ns is when the app read it.
+const peos_gamepad_record_t *slui_event_gamepad(const slui_event_t *ev);
 
 int slui_poll_event(slui_event_t *out);
 
