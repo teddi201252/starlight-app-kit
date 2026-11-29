@@ -14,7 +14,13 @@
  *
  * Keys: the arrows choose, Enter opens (a folder: goes in), Backspace the
  * folder above (while the name is not being typed), Esc cancels. A double
- * click is Enter. The sentences are the system's (/system/lang/<language>),
+ * click is Enter.
+ *
+ * Several files at once (slui_picker_open_many, SLUI SDK 1.0.33; design/scegli-un-file/,
+ * "Più file insieme"): a click chooses only that row, Ctrl+click adds or
+ * takes away one, Shift+click (and Shift+arrows) the rows from the last
+ * one clicked to this one, Ctrl+A every file shown. Folders are never
+ * chosen with the files. Then slui_picker_count and slui_picker_path_at. The sentences are the system's (/system/lang/<language>),
  * in the language Starlight told the app.
  */
 #ifndef PEOS_SLUI_PICKER_H
@@ -56,10 +62,18 @@ typedef struct slui_picker slui_picker_t;
 
 /* NULL when out of memory. */
 slui_picker_t *slui_picker_open(const slui_picker_opts_t *opts);
+/* The same, OPEN with several files to choose (SLUI SDK 1.0.33): its title
+ * and action the system's "Choose files", "Choose" when opts has none. */
+slui_picker_t *slui_picker_open_many(const slui_picker_opts_t *opts);
 void slui_picker_draw(slui_picker_t *p, uint32_t body_w, uint32_t body_h);
 slui_pick_result_t slui_picker_event(slui_picker_t *p, const slui_event_t *ev);
 /* The file chosen (an absolute path), valid until slui_picker_close. */
 const char *slui_picker_path(const slui_picker_t *p);
+/* How many files were chosen (1 without multi), and each one's path, in
+ * the folder's order; valid until slui_picker_close. path_at(0) is
+ * slui_picker_path. */
+uint32_t slui_picker_count(const slui_picker_t *p);
+const char *slui_picker_path_at(const slui_picker_t *p, uint32_t i);
 /* The folder it was in: to start there the next time. */
 const char *slui_picker_dir(const slui_picker_t *p);
 void slui_picker_close(slui_picker_t *p);
