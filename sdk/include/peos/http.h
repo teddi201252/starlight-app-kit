@@ -115,6 +115,11 @@ typedef struct {
     uint64_t timeout_ns;        /* 0: 15 s, for every wait */
     http_cookies_t *cookies;    /* NULL: none sent, none kept */
     const char *user_agent;     /* NULL: "Mozilla/5.0 (PeOS 0.11; x86_64) PeOS/0.11" */
+    /* The body as it goes: called after each piece of it was sent, with the
+     * bytes sent so far and the whole length (NULL: not told; then it goes
+     * in one write). Again from 0 if the request is sent again. */
+    void (*sent)(void *user, uint64_t sent, uint64_t total);
+    void *sent_user;
 } http_request_t;
 
 typedef struct {
