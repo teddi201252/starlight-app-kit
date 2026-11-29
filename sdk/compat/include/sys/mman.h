@@ -17,6 +17,7 @@
 #define MAP_ANON MAP_ANONYMOUS
 #define MAP_NORESERVE 0x4000
 #define MAP_FAILED ((void *)-1)
+#define MAP_FILE 0   /* the BSD spelling of "not anonymous": nothing to set */
 #define MADV_NORMAL 0
 #define MADV_DONTNEED 4
 

@@ -25,6 +25,11 @@ extern "C" {
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 #define F_OK 0
+/* lockf: always granted (one program per file for now, as flock) */
+#define F_ULOCK 0
+#define F_LOCK 1
+#define F_TLOCK 2
+#define F_TEST 3
 #define R_OK 4
 #define W_OK 2
 #define X_OK 1
@@ -51,6 +56,7 @@ gid_t getegid(void);
 long sysconf(int name);
 long pathconf(const char *path, int name);
 int access(const char *path, int mode);
+int lockf(int fd, int cmd, off_t len);
 int usleep(unsigned int usec);
 unsigned int sleep(unsigned int sec);
 ssize_t readlink(const char *path, char *buf, size_t size);

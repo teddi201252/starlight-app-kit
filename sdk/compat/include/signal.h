@@ -26,6 +26,14 @@ typedef unsigned long sigset_t;
 #define SIGUSR1 10
 #define SIGUSR2 12
 #define NSIG 32
+/* The fault's details, for code that declares a handler of the sa_sigaction
+ * kind: nothing fills it on PeOS yet (no signals arrive). */
+typedef struct {
+    int si_signo;
+    int si_errno;
+    int si_code;
+    void *si_addr;
+} siginfo_t;
 #define SIG_BLOCK 0
 #define SIG_UNBLOCK 1
 #define SIG_SETMASK 2

@@ -18,6 +18,7 @@ struct timespec {
 #define CLOCK_PROCESS_CPUTIME_ID 2
 #define CLOCK_THREAD_CPUTIME_ID 3
 #define TIME_UTC 1
+#define TIMER_ABSTIME 1
 
 #ifdef __cplusplus
 extern "C" {
@@ -25,7 +26,8 @@ extern "C" {
 int clock_gettime(clockid_t clock, struct timespec *ts);
 int clock_getres(clockid_t clock, struct timespec *res);
 int nanosleep(const struct timespec *req, struct timespec *rem);
-/* flags 0 only (relative), any clock: a sleep of that long. */
+/* flags 0 (a sleep of that long) or TIMER_ABSTIME (until that time of the
+ * clock: CLOCK_REALTIME or CLOCK_MONOTONIC). */
 int clock_nanosleep(clockid_t clock, int flags, const struct timespec *req, struct timespec *rem);
 int timespec_get(struct timespec *ts, int base);
 void tzset(void);
