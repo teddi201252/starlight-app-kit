@@ -161,6 +161,9 @@ int64_t peos_proc_kill(uint64_t pid);
  * address space maps, shared ones (a window's pixels) included; -1 when it
  * is gone. */
 int64_t peos_proc_memory(uint64_t pid);
+/* The CPU time (ns) a thread of this process has run (tid from
+ * peos_thread_spawn; 0: the calling thread), or -1 (no such thread here). */
+int64_t peos_thread_cpu_ns(uint64_t tid);
 // The kernel watchdog (SYS_WATCHDOG, needs PEOS_CAP_DEBUG): a CPU stuck for
 // 5 s says where on the screen. Off by default. 1 on, 0 off, or -1.
 #define PEOS_WATCHDOG_STATUS 0

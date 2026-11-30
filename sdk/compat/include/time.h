@@ -17,6 +17,8 @@ struct timespec {
 #define CLOCK_MONOTONIC 1
 #define CLOCK_PROCESS_CPUTIME_ID 2
 #define CLOCK_THREAD_CPUTIME_ID 3
+/* pthread_getcpuclockid's clocks: this plus the thread's id (PeOS) */
+#define PEOS_CLOCK_THREAD_BASE 0x40000000
 #define TIME_UTC 1
 #define TIMER_ABSTIME 1
 
