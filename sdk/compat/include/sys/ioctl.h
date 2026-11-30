@@ -1,7 +1,11 @@
 /* libpeos-compat: ioctl. PeOS has no ioctl (native calls instead): it
- * always fails with ENOTTY. */
+ * fails with ENOTTY, except FIONBIO on a socket (its O_NONBLOCK, as fcntl).
+ * FIONREAD (the bytes waiting) is not known: ENOTTY too. */
 #pragma once
 #include <sys/ioccom.h>
+
+#define FIONBIO _IOW('f', 126, int)
+#define FIONREAD _IOR('f', 127, int)
 
 #ifdef __cplusplus
 extern "C" {

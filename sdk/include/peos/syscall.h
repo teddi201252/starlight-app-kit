@@ -155,7 +155,13 @@ enum {
     PEOS_SYS_audio_choose = 149,     // rdi=PEOS_AUDIO_CHOOSE_*, rsi=name, rdx=len (0: automatic) -> 0/-1 (audio)
     PEOS_SYS_mic_set_volume = 150,   // rdi=0..100 (50: as it comes) -> 0/-1 (audio; peos/mic.h)
     PEOS_SYS_audio_devices = 151,    // rdi=peos_audio_device_t*, rsi=max -> how many there are, or -1 (peos/audio_info.h)
-    PEOS_SYS_mprotect = 141,         // rdi=addr, rsi=len, rdx=PEOS_PROT_* (READ, READ|WRITE or READ|EXEC) -> 0/-1 (jit)       // rdi=gpu fd, rsi=cmd, rdx=len (bytes) -> fd "done", or -1 (gpu; virgl)
+    PEOS_SYS_gamepad_open = 152,     // -> fd: read peos_gamepad_record_t, write peos_gamepad_cmd_t, wait READ; or -1 (gamepad; peos/gamepad.h)
+    PEOS_SYS_bt_open = 153,          // rdi=adapter index or PEOS_BT_WATCH -> fd: HCI packets (H4) / peos_bt_info_t records, wait READ; or -1 (bluetooth; peos/bluetooth.h)
+    PEOS_SYS_hid_create = 154,       // rdi=peos_hid_create_t* -> fd: write input reports, read peos_hid_output_t, wait READ; or -1 (bluetooth; peos/hid.h)
+    PEOS_SYS_shm_view = 155,         // rdi=fd, rsi=offset, rdx=addr, rcx=len, r8=PEOS_PROT_*, r9=PEOS_MAP_FIXED or 0 -> addr, or -1 (descriptor's MAP; peos/peos.h)
+    PEOS_SYS_shm_resize = 156,       // rdi=fd, rsi=len -> 0/-1 (shm; a descriptor with WR, no mapping or view of it)
+    PEOS_SYS_thread_cpu_ns = 157,    // rdi=thread id (0: the caller) -> ns of CPU it ran, or -1 (not a thread of this process)
+    PEOS_SYS_mprotect = 141,         // rdi=addr, rsi=len, rdx=PEOS_PROT_* (0, READ, READ|WRITE or READ|EXEC) -> 0, -1, or -2 when not mmap memory (EXEC: jit)       // rdi=gpu fd, rsi=cmd, rdx=len (bytes) -> fd "done", or -1 (gpu; virgl)
 };
 
 #ifndef PEOS_INPUT_EVENT_T_DEFINED

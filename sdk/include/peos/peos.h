@@ -161,6 +161,9 @@ int64_t peos_proc_kill(uint64_t pid);
  * address space maps, shared ones (a window's pixels) included; -1 when it
  * is gone. */
 int64_t peos_proc_memory(uint64_t pid);
+/* The CPU time (ns) a thread of this process has run (tid from
+ * peos_thread_spawn; 0: the calling thread), or -1 (no such thread here). */
+int64_t peos_thread_cpu_ns(uint64_t tid);
 // The kernel watchdog (SYS_WATCHDOG, needs PEOS_CAP_DEBUG): a CPU stuck for
 // 5 s says where on the screen. Off by default. 1 on, 0 off, or -1.
 #define PEOS_WATCHDOG_STATUS 0
@@ -297,11 +300,21 @@ uint64_t peos_hwinfo(uint64_t *ram_total, uint64_t *ram_free,
                      uint64_t *disk_total, uint64_t *disk_free);
 int64_t peos_hwinfo_report(char *buf, size_t len);
 uint64_t peos_brk(uint64_t addr);
+/* Anonymous private memory: the address, or -1. prot 0 (no access) reserves
+ * the range without pages: touching it is a fault until peos_mprotect makes
+ * parts of it usable, and those parts get their pages at the first touch
+ * (PCSX2 plan, phase 1). PEOS_MAP_FIXED: exactly at addr, on free room or
+ * over reservations and views (they go; the new memory is lazy there too),
+ * never over memory mapped with access at once or other pages. */
 uint64_t peos_mmap(uint64_t addr, uint64_t len, uint64_t prot, uint64_t flags);
 uint64_t peos_munmap(uint64_t addr, uint64_t len);
-/* Pages of this program's own memory (from peos_mmap) become PEOS_PROT_READ,
- * READ|WRITE or READ|EXEC, never WRITE and EXEC together: 0, or -1 (needs
- * the "jit" capability; shared memory refused). */
+/* Pages of this program's own memory (peos_mmap, peos_shm_view) become
+ * PEOS_PROT_READ, READ|WRITE, READ|EXEC (the "jit" capability) or 0 (no
+ * access: pages already touched keep their content, unreachable), never
+ * WRITE and EXEC together. Views take 0, READ or READ|WRITE. 0; -1 refused
+ * (rights, W^X, no "jit", too many zones, memory the kernel lent); or
+ * PEOS_MPROTECT_NOT_MAPPED: some of the range is not mmap memory. */
+#define PEOS_MPROTECT_NOT_MAPPED (-2)
 int64_t peos_mprotect(uint64_t addr, uint64_t len, uint64_t prot);
 // Pages of an anonymous mapping (SYS_MRELEASE): PEOS_MRELEASE_OUT gives their
 // memory back but keeps the range reserved (touching it then is a fault);
@@ -318,6 +331,16 @@ int64_t peos_shm_create_fd(size_t len);
 int64_t peos_shm_map_fd(int64_t fd, peos_shm_map_t *out);
 /* Let `pid` and its descendants map an id-based object (creator only). */
 int64_t peos_shm_allow(uint64_t id, uint64_t pid);
+/* A view of the bytes [off, off+len) of a shared memory descriptor (off a
+ * multiple of 4096) at addr: the address, or -1. PEOS_MAP_FIXED: exactly at
+ * addr, over a reservation, anonymous memory or other views (gone); 0: addr
+ * is a wish. prot 0 (no access until peos_mprotect), PEOS_PROT_READ or
+ * READ|WRITE (a descriptor with PEOS_FD_WR), never EXEC. The same object may be seen at many places; its
+ * pages come at the first touch. peos_munmap ends it. */
+uint64_t peos_shm_view(int64_t fd, uint64_t off, uint64_t addr, uint64_t len, uint64_t prot, uint64_t flags);
+/* The object becomes len bytes (0 too: up to 1 GiB) while nothing maps or
+ * views it; new pages come at the first touch ("shm", PEOS_FD_WR). 0/-1. */
+int64_t peos_shm_resize(int64_t fd, uint64_t len);
 uint64_t peos_fbinfo(peos_fb_info_t *out);
 uint64_t peos_fbpresent(const void *buf, size_t len, uint64_t flags);
 int64_t peos_fbpresent_damage(const void *frame, size_t frame_len,
@@ -338,6 +361,26 @@ int64_t peos_audio_set_output(uint32_t which);
 // stereo frames (peos_fread waits for 10 ms, peos_fread_nb does not), waited
 // on with PEOS_WAIT_READ; or -1 (no right, no such microphone).
 int64_t peos_mic_open(uint32_t which);
+// The game controllers (peos/gamepad.h; needs "gamepad"): a descriptor that
+// reads whole peos_gamepad_record_t (the controllers there, then every
+// change), takes peos_gamepad_cmd_t (vibration) and is waited on with
+// PEOS_WAIT_READ. Only the newest open one gets records. -1: no right.
+int64_t peos_gamepad_open(void);
+// A Bluetooth adapter (peos/bluetooth.h; needs "bluetooth", bluetoothd's):
+// index 0..PEOS_BT_MAX-1 -> a descriptor that reads and writes whole HCI
+// packets in H4 form (type byte first), one opener at a time; index
+// PEOS_BT_WATCH -> a descriptor that reads peos_bt_info_t records (the
+// adapters there, then each one that comes or goes). Waited on with
+// PEOS_WAIT_READ. -1: no right, no such adapter, already open.
+int64_t peos_bt_open(uint32_t index);
+// A virtual HID device (peos/hid.h; needs "bluetooth", bluetoothd's): the
+// report descriptor of a device the kernel cannot reach (HID over GATT) ->
+// a descriptor that takes its input reports (report ID first), reads the
+// peos_hid_output_t reports for it (vibration) and is waited on with
+// PEOS_WAIT_READ; closing it removes the device. -1: no right, nothing
+// the kernel can use in the descriptor, no room.
+struct peos_hid_create_info;
+int64_t peos_hid_create(const struct peos_hid_create_info *info);
 // The microphones there, the one recording, the counts (peos/mic.h).
 int64_t peos_mic_info(peos_mic_info_t *out);
 // A descriptor readable (8 bytes, a change counter) when a sound device or
