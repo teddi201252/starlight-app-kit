@@ -18,6 +18,7 @@ extern "C" {
 #include "peos/display.h"
 #include "peos/audio_info.h"
 #include "peos/mic.h"
+#include "peos/camera.h"
 
 typedef struct {
     uint32_t width;
@@ -381,6 +382,23 @@ int64_t peos_bt_open(uint32_t index);
 // the kernel can use in the descriptor, no room.
 struct peos_hid_create_info;
 int64_t peos_hid_create(const struct peos_hid_create_info *info);
+// The cameras (peos/camera.h): at most max written into out; how many
+// there are, or -1. Needs no right.
+int64_t peos_camera_list(peos_camera_info_t *out, uint32_t max);
+// A camera opened with a format (needs "camera"): its id from the list, a
+// fourcc, a size it gives, the frames a second wanted (0: its default; the
+// nearest it allows) -> a descriptor waited on with PEOS_WAIT_READ (a new
+// frame, or the end), closed with peos_close (the camera stops); or -1 (no
+// right), PEOS_CAMERA_ERR_BUSY, _NONE, _MEMORY.
+int64_t peos_camera_open(uint32_t id, uint32_t fourcc, uint32_t width, uint32_t height, uint32_t fps);
+// The region of its frames (peos/camera.h), mapped; NULL on failure. It
+// stays mapped after the close (peos_munmap(shm, len) gives it back; len
+// from the second form).
+peos_camera_shm_t *peos_camera_map(int64_t fd);
+int64_t peos_camera_map_len(int64_t fd, peos_camera_shm_t **out, uint64_t *len);
+// The newest frame not taken yet: 1 and *data, *bytes, *seq (it stays whole
+// until the next take); 0 none new; -1 the stream ended (shm->ended says why).
+int peos_camera_take(peos_camera_shm_t *shm, const uint8_t **data, uint32_t *bytes, uint32_t *seq);
 // The microphones there, the one recording, the counts (peos/mic.h).
 int64_t peos_mic_info(peos_mic_info_t *out);
 // A descriptor readable (8 bytes, a change counter) when a sound device or

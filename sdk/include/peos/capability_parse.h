@@ -38,6 +38,7 @@ static const struct {
     { "bluetooth", PEOS_CAP_BLUETOOTH },
     { "bluetooth.devices", PEOS_CAP_BT_DEVICES },
     { "screen.capture", PEOS_CAP_SCREEN_CAPTURE },
+    { "camera", PEOS_CAP_CAMERA },
 };
 
 /* Returns 1 and sets *out when [name, name+len) is a known capability. */
