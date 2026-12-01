@@ -37,6 +37,7 @@ static const struct {
     { "gamepad", PEOS_CAP_GAMEPAD },
     { "bluetooth", PEOS_CAP_BLUETOOTH },
     { "bluetooth.devices", PEOS_CAP_BT_DEVICES },
+    { "screen.capture", PEOS_CAP_SCREEN_CAPTURE },
 };
 
 /* Returns 1 and sets *out when [name, name+len) is a known capability. */

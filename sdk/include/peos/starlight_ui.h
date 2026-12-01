@@ -5,6 +5,7 @@
 
 #include "peos/event_abi.h"
 #include "peos/gamepad.h"
+#include "peos/capture.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -104,6 +105,17 @@ typedef enum {
     // active it gets a CONNECT and a STATE for every controller there; when
     // it stops being active, a STATE with everything released for each.
     SLUI_EVENT_GAMEPAD = 30,
+    // Screen capture (SLUI SDK 1.0.34, docs/media-plan.md phase 6; the app
+    // needs the "screen.capture" capability): see slui_capture_list.
+    // The list asked for came: value how many sources (0: none, or refused),
+    // value2 SLUI_CAPTURE_OK, _DENIED (no "screen.capture") or _FAILED.
+    SLUI_EVENT_CAPTURE_LIST = 31,
+    // A new frame of the capture: id the source, value its number (seq);
+    // slui_capture_frame() gives it.
+    SLUI_EVENT_CAPTURE_FRAME = 32,
+    // The capture ended: id the source, value SLUI_CAPTURE_END_* (stopped by
+    // the app, the window closed, no such source, no memory, refused).
+    SLUI_EVENT_CAPTURE_END = 33,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -119,7 +131,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 33u
+#define SLUI_SDK_VERSION_PATCH 34u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1212,6 +1224,73 @@ void slui_gamepad_rumble(uint32_t slot, uint16_t low, uint16_t high,
 // The record of a SLUI_EVENT_GAMEPAD (NULL for any other event): valid until
 // the next event is read. time_ns is when the app read it.
 const peos_gamepad_record_t *slui_event_gamepad(const slui_event_t *ev);
+
+// Screen capture (SLUI SDK 1.0.34, docs/media-plan.md phase 6: a browser's
+// getDisplayMedia). The app needs the "screen.capture" capability in its
+// app.ini; without it Starlight refuses (SLUI_EVENT_CAPTURE_LIST with
+// SLUI_CAPTURE_DENIED, SLUI_EVENT_CAPTURE_END with SLUI_CAPTURE_END_DENIED).
+// It needs "shm" too, to map what Starlight shares (without it: _FAILED,
+// SLUI_CAPTURE_END_FAILED).
+// The shared memory is described in peos/capture.h.
+#define SLUI_CAPTURE_OK 0u
+#define SLUI_CAPTURE_DENIED 1u
+#define SLUI_CAPTURE_FAILED 2u
+#define SLUI_CAPTURE_END_STOPPED 0u     // slui_capture_stop (or a new start)
+#define SLUI_CAPTURE_END_SOURCE_GONE 1u // the window closed
+#define SLUI_CAPTURE_END_NO_SOURCE 2u   // no such source
+#define SLUI_CAPTURE_END_FAILED 3u      // no memory for it
+#define SLUI_CAPTURE_END_DENIED 4u      // no "screen.capture"
+
+// One source of the list: entry 0 is always the whole screen
+// (PEOS_CAPTURE_KIND_SCREEN, source PEOS_CAPTURE_SOURCE_SCREEN), then the
+// open windows in the dock's order. thumb: thumb_w x thumb_h pixels
+// (XRGB8888, thumb_pitch bytes a row; NULL when PEOS_CAPTURE_NO_THUMB), valid
+// until the next list. bundle: the app's bundle folder, for its icon ("" for
+// none); title: the window's title.
+typedef struct {
+    uint32_t kind;      // PEOS_CAPTURE_KIND_SCREEN or _WINDOW
+    uint32_t source;    // what slui_capture_start takes
+    uint32_t width, height;   // its full size
+    uint32_t flags;     // PEOS_CAPTURE_MINIMIZED, PEOS_CAPTURE_NO_THUMB
+    uint32_t thumb_w, thumb_h, thumb_pitch;
+    const uint32_t *thumb;
+    const char *bundle;
+    const char *title;
+} slui_capture_source_t;
+
+// Ask for the list, with thumbnails that fit thumb_w x thumb_h (at most
+// PEOS_CAPLIST_THUMB_MAX): SLUI_EVENT_CAPTURE_LIST says it came.
+void slui_capture_list(uint32_t thumb_w, uint32_t thumb_h);
+// The list's sources (0 until one came), and source i of it: 1, or 0.
+uint32_t slui_capture_list_count(void);
+int slui_capture_list_get(uint32_t i, slui_capture_source_t *out);
+
+// Capture one source (one at a time: a new start ends the last one): its
+// frames scaled down to fit max_w x max_h (0: no limit), at most fps a
+// second (1..60), and only when it changed. Each comes as
+// SLUI_EVENT_CAPTURE_FRAME; the first one at once. A window's frame is its
+// inside (title bar and body), without what lies over it; the screen's is
+// the composed desktop without the pointer. A minimized window gives no
+// frames until it shows again; a closed one ends the capture.
+void slui_capture_start(uint32_t source, uint32_t fps, uint32_t max_w, uint32_t max_h);
+// Stop: SLUI_EVENT_CAPTURE_END with SLUI_CAPTURE_END_STOPPED follows.
+void slui_capture_stop(void);
+
+// The newest frame. pixels: width x height, XRGB8888 (the top byte is not
+// defined), pitch bytes a row; valid until the next slui_capture_frame
+// (Starlight does not write over it before). dmg_*: what changed since the
+// frame this call gave before (all of it when frames were missed: missed
+// says how many). 1 with *out filled, 0 when there is none (yet).
+typedef struct {
+    uint32_t seq;
+    uint32_t source;
+    uint32_t width, height, pitch;
+    const uint32_t *pixels;
+    uint32_t dmg_x, dmg_y, dmg_w, dmg_h;
+    uint32_t missed;
+    uint64_t time_ns;   // when Starlight copied it
+} slui_capture_frame_t;
+int slui_capture_frame(slui_capture_frame_t *out);
 
 int slui_poll_event(slui_event_t *out);
 
