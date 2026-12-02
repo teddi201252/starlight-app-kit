@@ -116,6 +116,10 @@ typedef enum {
     // The capture ended: id the source, value SLUI_CAPTURE_END_* (stopped by
     // the app, the window closed, no such source, no memory, refused).
     SLUI_EVENT_CAPTURE_END = 33,
+    // A gesture drawn while the app records them (SLUI SDK 1.0.35,
+    // slui_gesture_record): text its shape, as peos/gesture.h's
+    // peos_gesture_parse reads it.
+    SLUI_EVENT_GESTURE = 34,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -131,7 +135,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 34u
+#define SLUI_SDK_VERSION_PATCH 35u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -628,6 +632,17 @@ void slui_veil(uint8_t alpha);
 // fill colour (alpha fa), the line on top.
 void slui_graph(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *values, uint32_t count,
                 uint8_t lr, uint8_t lg, uint8_t lb, uint8_t fr, uint8_t fg, uint8_t fb, uint8_t fa);
+// A mouse gesture's shape (SLUI SDK 1.0.35; the text of peos/gesture.h's
+// peos_gesture_format) drawn centred in x, y, w, h: small (a line and a dot
+// where it starts, as in a list) or grey dots in r, g, b; the trail with an
+// arrow's head where it ends, or the trail, in the theme's neon as on the
+// desktop (r, g, b not used) (docs/gesture-plan.md, phase 5).
+#define SLUI_GESTURE_SMALL 0u
+#define SLUI_GESTURE_ARROW 1u
+#define SLUI_GESTURE_TRAIL 2u
+#define SLUI_GESTURE_GREY 3u
+void slui_gesture(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t style, uint8_t r, uint8_t g, uint8_t b,
+                  const char *shape);
 void slui_list_item(uint32_t id,
                     uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                     uint8_t enabled,
@@ -1219,6 +1234,13 @@ void slui_clipboard_manager(void);
 // PEOS_GAMEPAD_RUMBLE_MAX_MS; 0 stops it): only while the window is active,
 // and it stops when the window stops being active or the app ends.
 void slui_gamepad_listen(int on);
+// The gestures (SLUI SDK 1.0.35, docs/gesture-plan.md phase 5): with 1, a
+// gesture drawn while the app's window is in front comes to it as a
+// SLUI_EVENT_GESTURE instead of doing its action (Settings records one);
+// 0 back. slui_gestures_changed: /starlight/config/gestures.cfg was written,
+// Starlight reads it again.
+void slui_gesture_record(int on);
+void slui_gestures_changed(void);
 void slui_gamepad_rumble(uint32_t slot, uint16_t low, uint16_t high,
                          uint16_t left_trigger, uint16_t right_trigger, uint32_t duration_ms);
 // The record of a SLUI_EVENT_GAMEPAD (NULL for any other event): valid until
