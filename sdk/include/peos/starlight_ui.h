@@ -120,6 +120,10 @@ typedef enum {
     // slui_gesture_record): text its shape, as peos/gesture.h's
     // peos_gesture_parse reads it.
     SLUI_EVENT_GESTURE = 34,
+    // The window went into full screen (value 1) or out of it (value 0),
+    // asked with slui_window_fullscreen or not: another window came in
+    // front, it was minimized (SLUI SDK 1.0.36).
+    SLUI_EVENT_FULLSCREEN = 35,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -135,7 +139,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 35u
+#define SLUI_SDK_VERSION_PATCH 36u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1371,6 +1375,14 @@ void slui_close_guard(int on);
 // to a SLUI_EVENT_CLOSE_REQUEST of an app whose work goes on (the window of
 // the file operations).
 void slui_minimize(void);
+// Full screen (SLUI SDK 1.0.36; a browser's video): with 1 the window takes
+// the whole screen, without its frame, over the dock and the top bar, and
+// the app gets all the mouse and the keys; 0 back. Only the window in front;
+// the answer comes as SLUI_EVENT_FULLSCREEN (1 if it went, 0 if not), and
+// later a 0 when Starlight takes it out (another window, minimized). The
+// body grows to the screen (SLUI_EVENT_RESIZE): the app shows its content
+// alone, and lets Esc take it back.
+void slui_window_fullscreen(int on);
 // Dragging files out of the app (SLUI SDK 1.0.21): call it while the left
 // button is held, when the drag starts (a press on a file, then a move of a
 // few pixels). Starlight shows the files by the pointer from then on, also
