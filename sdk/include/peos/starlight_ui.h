@@ -124,6 +124,10 @@ typedef enum {
     // asked with slui_window_fullscreen or not: another window came in
     // front, it was minimized (SLUI SDK 1.0.36).
     SLUI_EVENT_FULLSCREEN = 35,
+    // The theme changed (Settings: day or night, the colours, the shadows;
+    // SLUI SDK 1.0.37): slui_theme_query reads it again from now on. Draw
+    // again what the app colours by itself.
+    SLUI_EVENT_THEME = 36,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -139,7 +143,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 36u
+#define SLUI_SDK_VERSION_PATCH 37u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
