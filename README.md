@@ -88,7 +88,7 @@ The template (`templates/main.c.tpl`) shows the pattern:
 - `peos_notify()` (`peos/notify.h`) for a desktop notification.
 
 `app.ini` keys: `title`, `category` (sistema, strumenti, svago), `exec`,
-`args`, `capabilities`, `paths`, `icon`, `width`, `height`, `min_width`,
+`args`, `capabilities`, `paths`, `icon`, `cover`, `width`, `height`, `min_width`,
 `min_height`, `max_width`, `max_height`, `resizable`, `dock`, and `[resources]`.
 
 Every SLUI call and event, the manifest, the capabilities and libpeos (files,

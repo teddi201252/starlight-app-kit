@@ -88,6 +88,7 @@ The bundle's manifest, `<id>.app/app.ini`. `#` and `;` start comments.
 | `capabilities` | What it may do (below). Without the key: `fs.read` only. | `capabilities=fs.read, network` |
 | `paths` | Which parts of the file system, read or read-write (below). Without the key: all of it, read only. | `paths=/:r, /home:rw` |
 | `icon` | The dock icon: a PNG, or `res:<key>` for a `[resources]` entry. Without one, the title's first letter. | `icon=res:icon` |
+| `cover` | Its cover in the Game Hub (PeOS 1.0.0): a 3:4 PNG (464 x 618 is the size it is drawn at most), or `res:<key>`. Without one, the icon big on a dark tile. | `cover=res:cover` |
 | `width`, `height` | The body's size when the window opens. | `width=560` |
 | `min_width`, `min_height` | How small the user can make it. | `min_width=400` |
 | `max_width`, `max_height` | How large. | `max_width=1200` |
