@@ -2,6 +2,9 @@
 
 All notable changes to this module are documented in this file.
 
+## [1.17.0] - 2026-12-10
+- From PeOS 0.18.0 (SLUI SDK 1.0.37): game controllers (slui_gamepad_listen, rumble), gestures (peos/gesture.h, slui_gesture_record), screen capture, full screen, SLUI_EVENT_THEME, Bluetooth (bluetoothd's protocol), cameras and microphones, TCP listening, peos_thread_cpu_ns, mprotect and reserved memory for JIT compilers, deflate; compat: what SDL2, SDL3, LÖVE, fheroes2 and PCSX2 need
+
 ## [1.16.0] - 2026-11-17
 - From PeOS 0.17.0: the GPU calls (peos/gpu.h: devices, buffers, address spaces, queues, virgl resources, transfers, capsets, command streams), the wall clock, time zones (peos/tz.h), SNTP, the screen's light and the battery; compat: BSD sockets and what OpenSSL, ENet, GLFW and Mesa need
 

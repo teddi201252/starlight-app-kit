@@ -2,6 +2,10 @@
 
 All notable changes to this module are documented in this file.
 
+## [0.18.0] - 2026-12-10
+- SDK 1.17.0, from PeOS 0.18.0 (SLUI SDK 1.0.37): game controllers, gestures, screen capture, full screen, the theme changed event, Bluetooth, cameras and microphones, TCP listening, memory for JIT compilers; compat: what the real SDL2 and SDL3, LÖVE, fheroes2 and PCSX2 need
+- The SDK's libpeos.a from PeOS 0.18.0's release commit
+
 ## [0.17.0] - 2026-11-17
 - SDK 1.16.0, from PeOS 0.17.0 (SLUI SDK 1.0.16): the GPU calls, the wall clock and time zones, the light and the battery, BSD sockets in compat
 - The SDK's libpeos.a from PeOS 0.17.0's release commit
