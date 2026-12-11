@@ -31,6 +31,27 @@ extern "C" {
 #define DICTATION_TEXT_MAX 1024u      /* bytes of text, UTF-8, the NUL included */
 #define DICTATION_LANG_MAX 8u
 
+/* The download (dictget, phase 7 step 4; questions 11, 14, 15): the files
+ * are on peoverse.com in /files/whisper/ (DICTATION_URL; a test image gives
+ * another in DICTATION_CFG, "url=..."). There:
+ *   dictation.txt       what there is, a line each:
+ *                         PEOS-DICTATION 1
+ *                         service <file> <bytes> <sha256>
+ *                         model <name> <file> <bytes> <sha256>   (small, base, base.en)
+ *   dictation.txt.sig   ECDSA P-256 over its SHA-256, as the store's catalog
+ *                       (the store's key: /system/config/store.pub)
+ *   the files, LICENSE  whisper.cpp's and the models' (MIT)
+ * The model: small (base.en for English); settings.cfg dictation_model=base
+ * picks the lighter one (base, base.en), =off none (the files go away).
+ * DICTATION_DIR then has dictationd, model.bin and DICTATION_HAVE (what is
+ * there: "service <sha256>", "model <name> <sha256>"). Settings asks for a
+ * new look at once by connecting to DICTGET_SERVICE_NAME (nothing to send). */
+#define DICTATION_URL "https://peoverse.com/files/whisper/"
+#define DICTATION_CFG "/system/config/dictation.cfg"
+#define DICTATION_MANIFEST "dictation.txt"
+#define DICTATION_HAVE DICTATION_DIR "/have.txt"
+#define DICTGET_SERVICE_NAME "dictget"
+
 enum {
     DICTATION_OP_LISTEN = 1,   /* lang: "it", "en"... ("" : the model's guess) */
     DICTATION_OP_STOP = 2,     /* the listening ends now; its speech is heard */

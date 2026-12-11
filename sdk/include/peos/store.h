@@ -80,6 +80,11 @@ int store_version_cmp(const char *a, const char *b);
  * yes, 0 no (or anything that cannot be read). */
 int store_verify(const uint8_t *data, size_t len, const uint8_t *sig, size_t sig_len, const char *pub_pem);
 void store_sha256(const void *data, size_t len, uint8_t out[32]);
+/* The same a piece at a time (a large download): begin (NULL: no memory),
+ * add, end (the hash in out; the state freed). */
+void *store_sha256_begin(void);
+void store_sha256_add(void *h, const void *data, size_t len);
+void store_sha256_end(void *h, uint8_t out[32]);
 /* 64 hex digits into 32 bytes: 0, or -1. */
 int store_hex32(const char *hex, uint8_t out[32]);
 
