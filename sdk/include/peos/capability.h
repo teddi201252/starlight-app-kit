@@ -33,7 +33,8 @@ typedef uint64_t peos_cap_mask_t;
 #define PEOS_CAP_BT_DEVICES (1ull << 23)   /* bluetoothd's devices: search, pair, forget, the radio (the service "bluetooth") */
 #define PEOS_CAP_SCREEN_CAPTURE (1ull << 24) /* read the screen and other windows (Starlight checks it: HOST CAPTURE_*) */
 #define PEOS_CAP_CAMERA     (1ull << 25)   /* the cameras: their frames (peos/camera.h) */
-#define PEOS_CAP_ALL        ((1ull << 26) - 1ull)
+#define PEOS_CAP_DISKS_ADMIN (1ull << 26)  /* change disks: tables, partitions, formatting (peos/disks.h) */
+#define PEOS_CAP_ALL        ((1ull << 27) - 1ull)
 
 /* target_pid == 0 addresses the calling task. */
 int64_t peos_cap_query(uint64_t target_pid, peos_cap_mask_t *out_caps);

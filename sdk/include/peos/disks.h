@@ -7,6 +7,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include <stddef.h>
 #include <stdint.h>
 
 /* Disks and partitions listed at most (64 since 2026-11-21: 16 left out the
@@ -19,6 +20,7 @@ enum {
     PEOS_DISK_SATA = 2,      // AHCI
     PEOS_DISK_ATA = 3,
     PEOS_DISK_NVME = 4,
+    PEOS_DISK_VIRTIO = 5,    // virtio-blk (a virtual machine's disk)
 };
 
 enum {
@@ -48,7 +50,7 @@ enum {
 typedef struct {
     char name[24];          // "usb0p1"
     char parent[24];        // the whole disk of a partition ("usb0"), "" otherwise
-    char fs[8];             // what is on it: "exfat", "fat32", "xfs", "minix", "" unknown
+    char fs[8];             // what is on it: "exfat", "fat32", "xfs", "minix", "apfs" and "ntfs" (read only), "" unknown
     char label[48];         // the volume's name (UTF-8), "" if none
     char mount[96];         // where it is mounted, "" if not
     uint64_t sector_count;
@@ -72,6 +74,65 @@ int64_t peos_disks_ex(peos_disk_info_t *out, uint64_t max, uint64_t flags);
  * gives 8 bytes, a counter of the changes, and makes it unreadable again
  * until the next one. -1 if not allowed. */
 int64_t peos_disks_watch(void);
+
+/* The Disk Manager (the kernel's side: kernel/block/disk_admin.c). Tables,
+ * partitions and filesystems changed in the caller's thread (seconds: only
+ * metadata is written). Never on the disk PeOS runs from (PEOS_DISK_SYSTEM)
+ * or on the EFI partition it started from (PEOS_DISK_BOOT), never on
+ * something mounted (unmount it first). Afterwards the kernel reads the
+ * disk's table again: peos_disks and peos_disks_watch see the change (a
+ * moment later, from the disks' thread) and diskd may mount the new volume.
+ * peos_disk_spaces needs "mount"; the others "disks.admin". */
+
+/* A free space of a GPT disk, on whole MiBs. */
+typedef struct {
+    uint64_t first_lba, lba_count;
+} peos_disk_space_t;
+
+/* The free spaces of a whole disk (GPT; a disk with no table: one space,
+ * the whole disk; an MBR table: -1, make a GPT first). Count, or -1. */
+int64_t peos_disk_spaces(const char *disk, size_t len, peos_disk_space_t *out, size_t max);
+/* A new empty GPT on a whole disk (everything on it lost; it replaces an
+ * MBR too). 0 or -1. */
+int64_t peos_disk_table_new(const char *disk, size_t len);
+/* A new partition in a free space (first_lba and lba_count inside one
+ * space, rounded in to whole MiBs) formatted with fs ("fat32", "exfat" or
+ * "xfs"), label UTF-8 (may be ""; FAT32 and exFAT 11 characters, XFS 12
+ * bytes). GPT type Microsoft basic data (FAT32, exFAT) or Linux filesystem
+ * (XFS), named with the label. Its name ("usb0p2") into out. 0 or -1. */
+int64_t peos_disk_part_new(const char *disk, size_t len, uint64_t first_lba, uint64_t lba_count,
+                           const char *fs, const char *label, char *out, size_t out_cap);
+/* A partition taken out of the table (its data lost). 0 or -1. */
+int64_t peos_disk_part_delete(const char *part, size_t len);
+/* A partition (or a whole disk without a table) formatted again: fs
+ * "fat32", "exfat" or "xfs". A GPT partition gets the type and the name as
+ * peos_disk_part_new gives them. 0 or -1. */
+int64_t peos_disk_format(const char *dev, size_t len, const char *fs, const char *label);
+/* A partition grown into the free space right after it, and its filesystem
+ * with it (XFS; FAT32 and exFAT: refused for now). 0 or -1. */
+int64_t peos_disk_part_grow(const char *part, size_t len);
+/* Why the last of these calls failed (in this process: one buffer), for
+ * the UI (English, one line); its length, 0 if none. */
+int64_t peos_disk_error(char *out, size_t cap);
+
+/* The system calls behind them. */
+#define PEOS_DISK_ERR_MAX 128u
+enum {
+    PEOS_DISK_OP_TABLE_NEW = 1,
+    PEOS_DISK_OP_PART_NEW = 2,
+    PEOS_DISK_OP_PART_DELETE = 3,
+    PEOS_DISK_OP_FORMAT = 4,
+    PEOS_DISK_OP_PART_GROW = 5,
+};
+typedef struct {
+    uint32_t op;            /* PEOS_DISK_OP_* */
+    uint32_t reserved;
+    uint64_t dev, dev_len;  /* the disk or partition's name (not ended) */
+    uint64_t first_lba, lba_count;
+    uint64_t fs, label;     /* strings ended by 0 (label may be 0) */
+    uint64_t out, out_cap;  /* PART_NEW: the new partition's name */
+    uint64_t err, err_cap;  /* why it failed (PEOS_DISK_ERR_MAX is enough) */
+} peos_disk_admin_args_t;
 
 #ifdef __cplusplus
 }

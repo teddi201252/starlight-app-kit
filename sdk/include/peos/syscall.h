@@ -164,6 +164,8 @@ enum {
     PEOS_SYS_camera_list = 158,      // rdi=peos_camera_info_t*, rsi=max -> how many cameras there are, or -1 (peos/camera.h)
     PEOS_SYS_camera_open = 159,      // rdi=camera id, rsi=fourcc, rdx=width, rcx=height, r8=fps (0: default) -> fd, wait READ; or -1, PEOS_CAMERA_ERR_* (camera)
     PEOS_SYS_camera_map = 160,       // rdi=camera fd, rsi=peos_shm_map_t* -> 0/-1: its frames' region mapped (peos/camera.h)
+    PEOS_SYS_disk_spaces = 161,      // rdi=name, rsi=len, rdx=peos_disk_space_t*, rcx=max, r8=err, r9=err cap -> count or -1 (mount; peos/disks.h)
+    PEOS_SYS_disk_admin = 162,       // rdi=peos_disk_admin_args_t*, rsi=its size -> 0/-1, why in args.err (disks.admin; peos/disks.h)
     PEOS_SYS_mprotect = 141,         // rdi=addr, rsi=len, rdx=PEOS_PROT_* (0, READ, READ|WRITE or READ|EXEC) -> 0, -1, or -2 when not mmap memory (EXEC: jit)       // rdi=gpu fd, rsi=cmd, rdx=len (bytes) -> fd "done", or -1 (gpu; virgl)
 };
 
