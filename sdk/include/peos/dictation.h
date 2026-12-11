@@ -44,7 +44,8 @@ extern "C" {
  * The model: small (base.en for English); settings.cfg dictation_model=base
  * picks the lighter one (base, base.en), =off none (the files go away).
  * DICTATION_DIR then has dictationd, model.bin and DICTATION_HAVE (what is
- * there: "service <sha256>", "model <name> <sha256>"). Settings asks for a
+ * there: "service <sha256>", "model <name> <sha256>"). Nothing in the live
+ * session (its files in RAM), unless DICTATION_CFG says live=1 (tests). Settings asks for a
  * new look at once by connecting to DICTGET_SERVICE_NAME (nothing to send). */
 #define DICTATION_URL "https://peoverse.com/files/whisper/"
 #define DICTATION_CFG "/system/config/dictation.cfg"
