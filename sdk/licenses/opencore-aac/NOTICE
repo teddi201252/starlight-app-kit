@@ -1,0 +1,9 @@
+Media Codecs
+These files are Copyright 1998 - 2009 PacketVideo, but released under
+the Apache2 License.
+
+PeOS uses the Huffman codebooks of the AAC decoder of OpenCORE (PacketVideo,
+as shipped in the Android Open Source Project, frameworks/base
+media/libstagefright/codecs/aacdec, tag android-4.0.4_r2.1): the codewords
+are regenerated from its tables and decoders by tools/aac_huffman_tables.sh
+into userland/libpeos/music_aac_huff.h.

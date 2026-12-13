@@ -3,8 +3,9 @@
 extern "C" {
 #endif
 /* Music files (release 0.13.0, phase 5: Orfeus). Our own decoders, no
- * libraries: WAV (on top of peos/audio.h), FLAC and MP3 (MPEG-1/2/2.5
- * Layer III). They work on the whole file in memory and give 16-bit stereo
+ * libraries: WAV (on top of peos/audio.h), FLAC, MP3 (MPEG-1/2/2.5
+ * Layer III), Ogg Vorbis and AAC-LC in M4A or ADTS (release 1.0.0, phase 4;
+ * AAC's Huffman codebooks come from OpenCORE, Apache-2.0). They work on the whole file in memory and give 16-bit stereo
  * at the file's own rate; mus_rs_t takes it to the device's 48 kHz.
  *
  * mus_scan() reads what a library needs from the head of a file only: the
@@ -20,6 +21,8 @@ enum {
     MUS_FMT_WAV = 1,
     MUS_FMT_FLAC = 2,
     MUS_FMT_MP3 = 3,
+    MUS_FMT_VORBIS = 4,
+    MUS_FMT_AAC = 5,
 };
 
 typedef struct {
@@ -33,9 +36,10 @@ typedef struct {
 
 /* The format of these bytes (the start of a file), or MUS_FMT_NONE. */
 uint32_t mus_probe(const uint8_t *data, size_t len);
-/* By the name: ".flac", ".mp3", ".wav" (any case). */
+/* By the name: ".flac", ".mp3", ".wav", ".ogg", ".oga", ".m4a", ".aac" (any
+ * case). */
 uint32_t mus_format_of_name(const char *name);
-const char *mus_format_name(uint32_t format);   /* "FLAC", "MP3", "WAV" */
+const char *mus_format_name(uint32_t format);   /* "FLAC", "MP3", "WAV", "Ogg Vorbis", "AAC" */
 
 /* ------------------------------------------------------------ decoding */
 
@@ -57,6 +61,8 @@ void mus_close(mus_dec_t *d);
 mus_dec_t *mus_flac_open(const uint8_t *data, size_t len, mus_info_t *info);
 mus_dec_t *mus_mp3_open(const uint8_t *data, size_t len, mus_info_t *info);
 mus_dec_t *mus_wav_open(const uint8_t *data, size_t len, mus_info_t *info);
+mus_dec_t *mus_vorbis_open(const uint8_t *data, size_t len, mus_info_t *info);
+mus_dec_t *mus_aac_open(const uint8_t *data, size_t len, mus_info_t *info);
 
 /* ------------------------------------------------------------ to 48 kHz */
 

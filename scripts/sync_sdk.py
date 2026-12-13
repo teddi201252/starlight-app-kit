@@ -9,6 +9,7 @@ Copies what an app is built against, as PeOS builds its own apps:
   userland/libpeos.a  -> sdk/lib/libpeos.a (build it first: make userland/libpeos.a)
   userland/crt0.S     -> sdk/crt0.S
   userland/linker.ld  -> sdk/linker.ld
+  userland/libpeos/licenses/ -> sdk/licenses/ (the notices of others' code in libpeos.a)
 and, for ports of C and C++ programs (libpeos-compat: POSIX-like files,
 threads, the C library they expect; built with the x86_64-peos toolchain):
   userland/compat/include/   -> sdk/compat/include/
@@ -60,6 +61,7 @@ def main() -> int:
         "compat_include": peos / "userland" / "compat" / "include",
         "compat_lib": peos / "userland" / "libpeos-compat.a",
         "compat_crt0": peos / "userland" / "compat" / "crt0.S",
+        "licenses": peos / "userland" / "libpeos" / "licenses",
     }
     missing = [str(p) for p in sources.values() if not p.exists()]
     if missing:
@@ -76,6 +78,9 @@ def main() -> int:
     shutil.copy2(sources["lib"], SDK / "lib" / "libpeos.a")
     shutil.copy2(sources["crt0"], SDK / "crt0.S")
     shutil.copy2(sources["linker"], SDK / "linker.ld")
+    if (SDK / "licenses").exists():
+        shutil.rmtree(SDK / "licenses")
+    shutil.copytree(sources["licenses"], SDK / "licenses", ignore=shutil.ignore_patterns(".DS_Store"))
     compat = SDK / "compat"
     if compat.exists():
         shutil.rmtree(compat)
@@ -94,7 +99,7 @@ def main() -> int:
         encoding="utf-8",
     )
     headers = sum(1 for _ in (SDK / "include").rglob("*.h"))
-    print(f"sdk/ synced from {peos}: {headers} headers, libpeos.a, crt0.S, linker.ld, "
+    print(f"sdk/ synced from {peos}: {headers} headers, libpeos.a, crt0.S, linker.ld, licenses/, "
           f"compat/ (libpeos-compat.a) (SLUI SDK {version})")
     return 0
 
