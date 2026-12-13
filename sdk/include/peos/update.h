@@ -159,6 +159,14 @@ int update_rollback(update_ctx_t *c, const update_manifest_t *new_m, const updat
  * The new text in out (NUL-ended); its length, 0 if nothing to add. */
 size_t update_limine_with_previous(const char *conf, size_t len, char *out, size_t cap);
 
+/* limine.conf with a module for each firmware file of paths[0..n) ("fw/a.bin")
+ * it does not load yet, in every entry (after its kernel's line): Limine
+ * hands the kernel only what is listed (release 1.0.0: the AX210's files
+ * reached installed systems by an update). The new text in out
+ * (NUL-ended); its length, 0 if nothing to add. */
+size_t update_limine_with_modules(const char *conf, size_t len, const char *const *paths, size_t n, char *out,
+                                  size_t cap);
+
 #ifdef __cplusplus
 }
 #endif
