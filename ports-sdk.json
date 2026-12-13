@@ -1,0 +1,9 @@
+{
+  "base_url": "https://peoverse.com/files",
+  "hosts": {
+    "linux-x86_64": {
+      "sha256": "ad2ff0ba935e96f2ac998aa9f63ca02dc07809bf811151edbc16398c251c45af"
+    }
+  },
+  "version": "0.18.0"
+}

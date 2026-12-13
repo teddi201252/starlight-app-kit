@@ -11,12 +11,18 @@ bundle in `dist/`.
   (files, threads, the C library such programs expect) with its headers and
   `crt0.S`, used with the `x86_64-peos` cross compiler; the Diablo II port
   ([peos-d2d](https://github.com/teddi201252/peos-d2d)) is built this way
-- app project generator (`scripts/new_app.py`)
+- the PeOS ports SDK, fetched when needed (`scripts/fetch_ports_sdk.py`,
+  checked against `ports-sdk.json`): the `x86_64-peos` cross compiler and
+  the libraries ported to PeOS (OpenGL, SDL3, SDL2, OpenAL, FreeType,
+  OpenSSL, zlib, bzip2), for apps made with `--template sdl3` or `gl` and
+  for ports of existing programs (`docs/porting.md`)
+- app project generator (`scripts/new_app.py`; `--template slui`, the
+  default, `sdl3` or `gl`)
 - standalone-first Makefile (`Makefile`)
 - source + manifest templates (`templates/`)
 - examples: `soft_ui` (the Soft UI drawing, a resizable window, a dialog, a
   notification) and `demo_kit` (the classic controls at a fixed size)
-- quickstart, API reference and troubleshooting guides (`docs/`)
+- quickstart, API reference, troubleshooting and porting guides (`docs/`)
 - `make serve`: install an app in a running PeOS VM over the network, no
   rebuild of PeOS
 

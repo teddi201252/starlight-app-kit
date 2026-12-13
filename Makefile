@@ -40,7 +40,7 @@ DIST_RES_FILES := $(patsubst $(APP_RES_ROOT)/%,$(DIST_DIR)/resources/%,$(APP_RES
 
 help:
 	@echo "Starlight App Kit (standalone-first)"
-	@echo "  make scaffold APP_NAME='My App' APP_ID=myapp"
+	@echo "  make scaffold APP_NAME='My App' APP_ID=myapp [TEMPLATE=sdl3|gl]"
 	@echo "  make build APP_ID=myapp                     # standalone: dist/myapp.app"
 	@echo "  make package APP_ID=myapp                   # alias of build"
 	@echo "  make serve APP_ID=myapp [PORT=8000]          # serve it: in PeOS, appget <url> installs it"
@@ -57,8 +57,9 @@ help:
 check-env:
 	python3 scripts/check_env.py --sdk-dir "$(SDK_DIR)"
 
+TEMPLATE ?= slui
 scaffold:
-	python3 scripts/new_app.py --name "$(APP_NAME)" --id "$(APP_ID)"
+	python3 scripts/new_app.py --name "$(APP_NAME)" --id "$(APP_ID)" --template "$(TEMPLATE)"
 
 # Every resources/<language>/String.lang has the keys and %-values of the
 # English one, and the keys the code asks for exist.
@@ -84,11 +85,27 @@ $(BUILD_DIR)/%.o: $(APP_SRC_ROOT)/%.s
 	@mkdir -p "$(dir $@)"
 	$(CC) $(CFLAGS) -I"$(SDK_INCLUDE)" -MMD -MP -c "$<" -o "$@"
 
+# An app with a CMakeLists.txt (new_app.py --template sdl3 or gl, or a port)
+# is built with the PeOS ports SDK: the x86_64-peos toolchain and the ports'
+# libraries, fetched once into ~/.cache/peos-ports-sdk (scripts/
+# fetch_ports_sdk.py; PEOS_PORTS_SDK=<folder> uses one already open).
+APP_CMAKE := $(wildcard examples/$(APP_ID)/CMakeLists.txt)
+ifneq ($(APP_CMAKE),)
+$(DIST_BIN): check-sources $(APP_SRCS) $(APP_CMAKE)
+	@mkdir -p "$(DIST_DIR)" "$(BUILD_DIR)"
+	@sdk="$${PEOS_PORTS_SDK:-$$(python3 scripts/fetch_ports_sdk.py)}" && test -f "$$sdk/SOURCE" || \
+	    { echo "No ports SDK (python3 scripts/fetch_ports_sdk.py)"; exit 1; }; \
+	cmake -S "examples/$(APP_ID)" -B "$(BUILD_DIR)/cmake" -DCMAKE_TOOLCHAIN_FILE="$$sdk/cmake/peos-toolchain.cmake" \
+	    -DCMAKE_BUILD_TYPE=Release >/dev/null && \
+	cmake --build "$(BUILD_DIR)/cmake" -j && \
+	"$$sdk/bin/x86_64-peos-strip" -o "$@" "$(BUILD_DIR)/cmake/app.bin"
+else
 $(DIST_BIN): check-sources $(APP_OBJS) $(BUILD_CRT0) $(SDK_LIB) $(SDK_LINKER)
 	@mkdir -p "$(DIST_DIR)"
 	$(CC) $(CFLAGS) -I"$(SDK_INCLUDE)" -nostdlib -ffreestanding -fno-pie \
 	    -Wl,-T,"$(SDK_LINKER)" -Wl,-z,max-page-size=0x1000 -Wl,-z,noexecstack \
 	    "$(BUILD_CRT0)" $(APP_OBJS) "$(SDK_LIB)" -o "$@"
+endif
 
 $(DIST_MANIFEST): $(APP_MANIFEST)
 	@mkdir -p "$(DIST_DIR)"
