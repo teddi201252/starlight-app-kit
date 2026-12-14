@@ -27,6 +27,11 @@ extern "C" {
 void *mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off);
 int munmap(void *addr, size_t len);
 int mprotect(void *addr, size_t len, int prot);
+/* Shared views are the memory itself: nothing to write back. */
+#define MS_ASYNC 1
+#define MS_INVALIDATE 2
+#define MS_SYNC 4
+int msync(void *addr, size_t len, int flags);
 int madvise(void *addr, size_t len, int advice);
 /* PeOS does not swap: memory is always locked in. */
 int mlock(const void *addr, size_t len);

@@ -36,7 +36,11 @@ struct termios {
 #define IXOFF 0010000
 #define OPOST 0000001
 #define ONLCR 0000004
+#define CS5 0000000
+#define CS6 0000020
+#define CS7 0000040
 #define CS8 0000060
+#define PARODD 0001000
 #define BRKINT 0000002
 #define INLCR 0000100
 #define IGNCR 0000200
@@ -89,6 +93,10 @@ struct termios {
 #define TCIFLUSH 0
 #define TCOFLUSH 1
 #define TCIOFLUSH 2
+#define TCOOFF 0
+#define TCOON 1
+#define TCIOFF 2
+#define TCION 3
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -98,6 +106,11 @@ int tcflush(int fd, int queue);
 int tcdrain(int fd);
 void cfmakeraw(struct termios *t);
 speed_t cfgetospeed(const struct termios *t);
+speed_t cfgetispeed(const struct termios *t);
+int cfsetospeed(struct termios *t, speed_t speed);
+int cfsetispeed(struct termios *t, speed_t speed);
+int tcsendbreak(int fd, int duration);
+int tcflow(int fd, int action);
 #ifdef __cplusplus
 }
 #endif

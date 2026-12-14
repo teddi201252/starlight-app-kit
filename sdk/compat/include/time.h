@@ -33,6 +33,10 @@ int nanosleep(const struct timespec *req, struct timespec *rem);
 int clock_nanosleep(clockid_t clock, int flags, const struct timespec *req, struct timespec *rem);
 int timespec_get(struct timespec *ts, int base);
 void tzset(void);
+/* PeOS keeps UTC: no zone, no summer time */
+extern char *tzname[2];
+extern long timezone;
+extern int daylight;
 #ifdef __cplusplus
 }
 #endif

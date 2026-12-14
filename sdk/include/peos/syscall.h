@@ -97,6 +97,7 @@ enum {
     PEOS_SYS_timer_create = 91,    // -> fd or -1
     PEOS_SYS_timer_set = 92,       // rdi=fd, rsi=initial_ns (0 = disarm), rdx=interval_ns (0 = one-shot) -> 0/-1
     PEOS_SYS_proc_open = 93,       // rdi=pid of a direct child -> fd or -1
+    PEOS_SYS_proc_end = 168,       // rdi=a process descriptor of proc_open -> 0, or -1: that child ends
     PEOS_SYS_channel_create = 94,  // rdi=int64_t[2] out -> 0/-1
     PEOS_SYS_channel_send = 95,    // rdi=fd, rsi=peos_channel_msg_t*, rdx=flags -> 0/AGAIN/CLOSED/-1
     PEOS_SYS_channel_recv = 96,    // rdi=fd, rsi=peos_channel_msg_t*, rdx=flags -> len/AGAIN/CLOSED/-1

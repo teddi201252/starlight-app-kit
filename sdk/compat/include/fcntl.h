@@ -23,6 +23,20 @@ extern "C" {
 #define F_GETFL 3
 #define F_SETFL 4
 #define FD_CLOEXEC 1
+/* record locks: PeOS has none, fcntl answers ENOLCK (src/fs.c) */
+#define F_GETLK 5
+#define F_SETLK 6
+#define F_SETLKW 7
+#define F_RDLCK 0
+#define F_WRLCK 1
+#define F_UNLCK 2
+struct flock {
+    short l_type;
+    short l_whence;
+    off_t l_start;
+    off_t l_len;
+    pid_t l_pid;
+};
 #define AT_FDCWD (-100)
 #define AT_SYMLINK_NOFOLLOW 0x100
 #define AT_REMOVEDIR 0x200

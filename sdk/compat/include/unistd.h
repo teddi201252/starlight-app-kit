@@ -75,6 +75,8 @@ int dup2(int fd, int fd2);
 int pipe(int fds[2]);
 int gethostname(char *name, size_t len);
 int getpagesize(void);
+/* random bytes from the kernel (peos_random), at most 256 a call */
+int getentropy(void *buf, size_t len);
 /* PeOS starts programs with spawn: no fork (ENOSYS). exec* start the
  * program, wait for it and exit with its code (busybox.c): the same for
  * the caller, but for the pid. */

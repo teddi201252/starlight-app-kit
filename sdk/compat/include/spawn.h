@@ -60,6 +60,10 @@ int posix_spawnattr_destroy(posix_spawnattr_t *attr);
 int posix_spawnattr_setflags(posix_spawnattr_t *attr, short flags);
 int posix_spawnattr_getflags(const posix_spawnattr_t *attr, short *flags);
 int posix_spawnattr_setpgroup(posix_spawnattr_t *attr, pid_t pgroup);
+/* no scheduling policies on PeOS: ENOTSUP */
+struct sched_param;
+int posix_spawnattr_setschedpolicy(posix_spawnattr_t *attr, int policy);
+int posix_spawnattr_setschedparam(posix_spawnattr_t *attr, const struct sched_param *param);
 int posix_spawnattr_setsigmask(posix_spawnattr_t *attr, const sigset_t *mask);
 int posix_spawnattr_setsigdefault(posix_spawnattr_t *attr, const sigset_t *mask);
 #ifdef __cplusplus

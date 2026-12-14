@@ -26,6 +26,7 @@ struct rlimit {
 #define RLIMIT_NOFILE 7
 #define RLIMIT_MEMLOCK 8
 #define RLIMIT_AS 9
+#define RLIM_NLIMITS 10
 
 #define PRIO_PROCESS 0
 #define PRIO_PGRP 1

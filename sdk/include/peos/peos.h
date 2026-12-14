@@ -225,6 +225,11 @@ int64_t peos_timer_set(uint64_t fd, uint64_t initial_ns, uint64_t interval_ns);
 /* Process descriptor for a direct child: readable when it exits; read() returns
  * its int32_t exit code and reaps it. */
 int64_t peos_proc_open(uint64_t pid);
+/* Ends the child of a process descriptor (peos_proc_open): the descriptor is
+ * the right, so no "manage" capability, and no other process. 0, or -1 (not
+ * a process descriptor of this process, or the child has already ended).
+ * The descriptor then becomes readable with the child's end, as always. */
+int64_t peos_proc_end(uint64_t fd);
 /* Input endpoint: read() returns peos_input_record_t; wait on it with PEOS_WAIT_READ. */
 int64_t peos_input_open(void);
 /* Playback stream: write 48 kHz s16le stereo PCM. A write waits for room
