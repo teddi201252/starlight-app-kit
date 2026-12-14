@@ -71,6 +71,7 @@ int fstat(int fd, struct stat *st);
 int chmod(const char *path, mode_t mode);
 int fchmod(int fd, mode_t mode);
 mode_t umask(mode_t mask);
+int mknod(const char *path, mode_t mode, dev_t dev);
 int utimensat(int dirfd, const char *path, const struct timespec times[2], int flags);
 int futimens(int fd, const struct timespec times[2]);
 /* PeOS has no named pipes: both fail with ENOSYS. */

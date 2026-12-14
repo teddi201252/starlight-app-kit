@@ -1,0 +1,10 @@
+/* libpeos-compat: basename and dirname, POSIX's (they may write in path). */
+#pragma once
+#ifdef __cplusplus
+extern "C" {
+#endif
+char *basename(char *path);
+char *dirname(char *path);
+#ifdef __cplusplus
+}
+#endif

@@ -20,3 +20,11 @@ void *memrchr(const void *s, int c, size_t n);
 #ifdef __cplusplus
 }
 #endif
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+char *stpcpy(char *dst, const char *src);   /* gnu_make.c */
+#ifdef __cplusplus
+}
+#endif

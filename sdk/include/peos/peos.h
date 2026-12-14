@@ -12,6 +12,7 @@ extern "C" {
 #include "peos/power.h"
 #include "peos/proc_abi.h"
 #include "peos/path_scope_abi.h"
+#include "peos/fs_abi.h"
 #include "peos/event_abi.h"
 #include "peos/disks.h"
 #include "peos/gpu.h"
@@ -104,7 +105,8 @@ typedef struct {
     uint64_t mtime_ns;
     uint64_t ctime_ns;
     uint8_t is_dir;
-    uint8_t _pad[7];
+    uint8_t kind;      // PEOS_STAT_FILE, DIR, LINK (stat_ex NOFOLLOW only), CHAR (peos/fs_abi.h)
+    uint8_t _pad[6];
 } peos_stat_t;
 
 typedef struct {
@@ -206,8 +208,14 @@ int64_t peos_fd_restrict(uint64_t fd, uint32_t keep_rights);
 int64_t peos_fd_rights(uint64_t fd);
 /* A second descriptor of the same object, with the same rights. */
 int64_t peos_fd_dup(uint64_t fd);
+/* target becomes a descriptor of fd's object, with fd's rights (its old one
+ * is closed first): dup2. Returns target, or -1. */
+int64_t peos_fd_dup_to(uint64_t fd, uint64_t target);
 /* Spawned children get only 0/1/2; list extra descriptors for the next spawnv here. */
 int64_t peos_spawn_set_fds(const peos_spawn_fd_t *fds, size_t count);
+/* Start a program with its argv, environment and descriptors at once
+ * (peos/event_abi.h, peos_spawn_t). Returns its pid, or -1. */
+int64_t peos_spawn(const peos_spawn_t *req);
 /* Wait until one item is ready or timeout_ns passes (PEOS_WAIT_FOREVER, 0 = poll).
  * Returns the number of ready items (their revents are set), 0 on timeout, -1 on error. */
 int64_t peos_wait(peos_wait_item_t *items, size_t count, uint64_t timeout_ns);
@@ -261,6 +269,14 @@ int64_t peos_readdir_begin(const char *path, size_t path_len,
                            char *buf, size_t buf_len, peos_dir_iter_t *it);
 int64_t peos_readdir_next(peos_dir_iter_t *it, char *name, size_t name_len);
 uint64_t peos_stat(const char *path, size_t path_len, peos_stat_t *out, size_t out_len);
+// stat with an error that says why (PEOS_FS_*, peos/fs_abi.h), and
+// PEOS_STAT_NOFOLLOW: a link itself (kind PEOS_STAT_LINK). 0 or negative.
+int64_t peos_stat_ex(const char *path, size_t path_len, peos_stat_t *out, uint32_t flags);
+// A symbolic link at path holding target (peos/fs_abi.h). 0 or PEOS_FS_*.
+int64_t peos_symlink(const char *target, size_t target_len, const char *path, size_t path_len);
+// The target of the link at path (not followed), into buf (no NUL): its
+// whole length (copies what fits), or PEOS_FS_* (PEOS_FS_EINVAL: not a link).
+int64_t peos_readlink(const char *path, size_t path_len, char *buf, size_t cap);
 uint64_t peos_mkdir(const char *path, size_t len);
 uint64_t peos_unlink(const char *path, size_t len);
 uint64_t peos_rename(const char *oldpath, size_t old_len, const char *newpath, size_t new_len);

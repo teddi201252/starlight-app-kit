@@ -37,8 +37,11 @@ size_t wcstombs(char *dst, const wchar_t *src, size_t n);
 char *realpath(const char *path, char *resolved);
 int mkstemp(char *tmpl);
 int mkstemps(char *tmpl, int suffix_len);
+char *mktemp(char *tmpl);
+char *mkdtemp(char *tmpl);
 int setenv(const char *name, const char *value, int overwrite);
 int unsetenv(const char *name);
+int clearenv(void);
 char *secure_getenv(const char *name);
 int rand_r(unsigned int *seed);
 #ifdef __cplusplus

@@ -23,3 +23,18 @@ int select(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds, struc
 #ifdef __cplusplus
 }
 #endif
+
+/* pselect (gnu_make.c): select with a signal mask for the wait. When the
+ * mask lets SIGCHLD through and the program has a handler for it, a child
+ * of posix_spawn that ends is SIGCHLD: its handler runs and pselect fails
+ * with EINTR (once for each child). */
+#include <time.h>
+typedef unsigned long sigset_t;   /* as signal.h's (which can include this one) */
+#ifdef __cplusplus
+extern "C" {
+#endif
+int pselect(int nfds, fd_set *readfds, fd_set *writefds, fd_set *exceptfds,
+            const struct timespec *timeout, const sigset_t *sigmask);
+#ifdef __cplusplus
+}
+#endif

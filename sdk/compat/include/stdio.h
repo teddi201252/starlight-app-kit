@@ -1,5 +1,10 @@
 /* libpeos-compat: the C stdio a port expects, over the base's (its FILE). */
 #pragma once
+/* the name glibc's stdio.h defines: GMP and MPFR declare their FILE
+   functions only when they see it (native GCC, build-native.sh) */
+#ifndef _STDIO_H
+#define _STDIO_H 1
+#endif
 #ifdef __cplusplus
 extern "C" {
 #endif

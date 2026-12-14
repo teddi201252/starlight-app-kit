@@ -166,6 +166,11 @@ enum {
     PEOS_SYS_camera_map = 160,       // rdi=camera fd, rsi=peos_shm_map_t* -> 0/-1: its frames' region mapped (peos/camera.h)
     PEOS_SYS_disk_spaces = 161,      // rdi=name, rsi=len, rdx=peos_disk_space_t*, rcx=max, r8=err, r9=err cap -> count or -1 (mount; peos/disks.h)
     PEOS_SYS_disk_admin = 162,       // rdi=peos_disk_admin_args_t*, rsi=its size -> 0/-1, why in args.err (disks.admin; peos/disks.h)
+    PEOS_SYS_spawn = 163,   // rdi=peos_spawn_t*, rsi=sizeof -> pid/-1; argv, environment and descriptors at once (peos/event_abi.h)
+    PEOS_SYS_symlink = 165,          // rdi=target, rsi=target_len, rdx=path, rcx=path_len -> 0 or PEOS_FS_* (fs.write; peos/fs_abi.h)
+    PEOS_SYS_readlink = 166,         // rdi=path, rsi=path_len, rdx=buf, rcx=cap -> the target's length (copies what fits) or PEOS_FS_* (fs.read)
+    PEOS_SYS_stat_ex = 167,          // rdi=path, rsi=path_len, rdx=peos_stat_t*, rcx=its size, r8=PEOS_STAT_NOFOLLOW or 0 -> 0 or PEOS_FS_* (fs.read)
+    PEOS_SYS_fd_dup_to = 164,        // rdi=fd, rsi=target -> target, or -1: target becomes a descriptor of fd's object (its old one closed), same rights
     PEOS_SYS_mprotect = 141,         // rdi=addr, rsi=len, rdx=PEOS_PROT_* (0, READ, READ|WRITE or READ|EXEC) -> 0, -1, or -2 when not mmap memory (EXEC: jit)       // rdi=gpu fd, rsi=cmd, rdx=len (bytes) -> fd "done", or -1 (gpu; virgl)
 };
 

@@ -34,6 +34,39 @@ typedef struct {
     int si_code;
     void *si_addr;
 } siginfo_t;
+/* sigaction (gnu_make.c): the handler is signal()'s, the flags and mask
+ * kept. A handler runs when the program raises the signal itself, and
+ * SIGCHLD's when a child of posix_spawn ends during pselect: no other
+ * signal arrives on PeOS. */
+struct sigaction {
+    union {
+        sighandler_t sa_handler;
+        void (*sa_sigaction)(int, siginfo_t *, void *);
+    };
+    sigset_t sa_mask;
+    int sa_flags;
+    void (*sa_restorer)(void);
+};
+#define SA_NOCLDSTOP 0x1
+#define SA_NOCLDWAIT 0x2
+#define SA_SIGINFO 0x4
+#define SA_ONSTACK 0x08000000
+#define SA_RESTART 0x10000000
+#define SA_NODEFER 0x40000000
+#define SA_RESETHAND 0x80000000
+#define SIGCONT 18
+#define SIGSTOP 19
+#define SIGTSTP 20
+#define SIGTTIN 21
+#define SIGTTOU 22
+#define SIGURG 23
+#define SIGXCPU 24
+#define SIGXFSZ 25
+#define SIGVTALRM 26
+#define SIGPROF 27
+#define SIGWINCH 28
+#define SIGIO 29
+#define SIGPWR 30
 #define SIG_BLOCK 0
 #define SIG_UNBLOCK 1
 #define SIG_SETMASK 2
@@ -51,6 +84,12 @@ int sigismember(const sigset_t *set, int sig);
 /* No signals arrive on PeOS: the mask is kept, nothing else. */
 int sigprocmask(int how, const sigset_t *set, sigset_t *old);
 int pthread_sigmask(int how, const sigset_t *set, sigset_t *old);   /* the same, for one thread */
+int sigaction(int sig, const struct sigaction *act, struct sigaction *old);
+int sigsuspend(const sigset_t *mask);
+int sigisemptyset(const sigset_t *set);
+int killpg(pid_t pgrp, int sig);
+int siginterrupt(int sig, int flag);
 #ifdef __cplusplus
 }
 #endif
+

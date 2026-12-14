@@ -70,6 +70,7 @@ extern "C" {
 int getaddrinfo(const char *node, const char *service, const struct addrinfo *hints, struct addrinfo **res);
 void freeaddrinfo(struct addrinfo *res);
 const char *gai_strerror(int code);
+const char *hstrerror(int err);
 int getnameinfo(const struct sockaddr *sa, socklen_t salen, char *host, socklen_t hostlen, char *serv,
                 socklen_t servlen, int flags);
 struct hostent *gethostbyname(const char *name);

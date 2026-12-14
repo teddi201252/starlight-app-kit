@@ -52,6 +52,30 @@ typedef struct {
     uint32_t rights;     /* rights for the child, a subset of the parent's */
 } peos_spawn_fd_t;
 
+/* A program started with everything said at once (peos_spawn,
+ * docs/peos_native_toolchain_plan.md section 16, the user's choice of
+ * 2026-12-14): its path, its argv and environment exactly (argc strings then
+ * envc strings, each ending in its NUL, one block of at most
+ * PEOS_SPAWN_ARGS_MAX bytes; none: the path as argv[0], no environment), its
+ * 0/1/2 (-1: none) and up to PEOS_SPAWN_MAX_FDS more descriptors. The
+ * capability ceiling and the path scope of the one-shot calls before it
+ * (spawn_set_caps, spawn_set_paths) apply as to spawnv. */
+#define PEOS_SPAWN_ARGS_MAX  (256u * 1024u)
+#define PEOS_SPAWN_ARGV_MAX  8192u   /* argc + envc */
+typedef struct {
+    uint64_t path;       /* the program */
+    uint32_t path_len;   /* 1..255 */
+    uint32_t flags;      /* 0 */
+    uint64_t args;       /* argc + envc strings, or 0 */
+    uint32_t args_len;
+    uint32_t argc;
+    uint32_t envc;
+    uint32_t fd_count;   /* fds[]: child_fd >= 3 */
+    uint64_t fds;        /* peos_spawn_fd_t[fd_count], or 0 */
+    int32_t stdin_fd, stdout_fd, stderr_fd;   /* the caller's, or -1 */
+    uint32_t reserved;   /* 0 */
+} peos_spawn_t;
+
 /* Channels: a pair of connected descriptors carrying bounded messages of up to
  * PEOS_CHANNEL_MSG_MAX bytes and up to PEOS_CHANNEL_FDS_MAX descriptors. A
  * descriptor can be attached only if the sender holds PEOS_FD_TRANSFER on it;
