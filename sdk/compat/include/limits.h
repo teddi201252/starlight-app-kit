@@ -12,3 +12,5 @@
 #define PIPE_BUF 4096
 /* the most positional arguments printf takes (%1$d ... %9$d), as musl */
 #define NL_ARGMAX 9
+#define CHARCLASS_NAME_MAX 14   /* regcomp (musl) */
+#define RE_DUP_MAX 255
