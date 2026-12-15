@@ -20,12 +20,14 @@
 #define isfinite(x) __builtin_isfinite(x)
 #define signbit(x)  __builtin_signbit(x)
 
+// the sign bit cleared (one instruction, no call): x < 0 ? -x : x kept
+// -0.0 negative, and pow(-0, -2) came out -inf (2026-12-15)
 static inline double fabs(double x) {
-    return x < 0.0 ? -x : x;
+    return __builtin_fabs(x);
 }
 
 static inline float fabsf(float x) {
-    return x < 0.0f ? -x : x;
+    return __builtin_fabsf(x);
 }
 
 double ldexp(double value, int exponent);
