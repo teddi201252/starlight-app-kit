@@ -66,6 +66,8 @@ What to expect:
   an app sees only the folders its `app.ini` grants (`paths=`).
 - **Threads**: pthreads (mutexes, condition variables, semaphores, TLS).
 - **Sockets**: TCP and UDP through libpeos-compat (the `network` capability).
+- **Text**: `iconv` (UTF-8, UTF-16, UCS-2, UCS-4, ASCII, Latin-1),
+  regular expressions (`regex.h`) and `fnmatch`, musl's; the "C" locale only.
 - **SDL3**: video in a Starlight window (the software renderer draws;
   OpenGL through `peos_gl.h`), audio, keyboard, mouse, game controllers with
   rumble. Off: GPU API, camera, HIDAPI, sensors, tray, dialogs, Vulkan,

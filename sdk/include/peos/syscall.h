@@ -170,6 +170,8 @@ enum {
     PEOS_SYS_spawn = 163,   // rdi=peos_spawn_t*, rsi=sizeof -> pid/-1; argv, environment and descriptors at once (peos/event_abi.h)
     PEOS_SYS_symlink = 165,          // rdi=target, rsi=target_len, rdx=path, rcx=path_len -> 0 or PEOS_FS_* (fs.write; peos/fs_abi.h)
     PEOS_SYS_readlink = 166,         // rdi=path, rsi=path_len, rdx=buf, rcx=cap -> the target's length (copies what fits) or PEOS_FS_* (fs.read)
+    PEOS_SYS_ftruncate = 170,        // rdi=fd, rsi=size -> 0 or PEOS_FS_*: the open file made that long (fs.write; peos/fs_abi.h)
+    PEOS_SYS_fd_info = 169,          // rdi=fd, rsi=peos_fd_info_t*, rdx=its size -> 0 or -1: the caller's own descriptor (peos/event_abi.h)
     PEOS_SYS_stat_ex = 167,          // rdi=path, rsi=path_len, rdx=peos_stat_t*, rcx=its size, r8=PEOS_STAT_NOFOLLOW or 0 -> 0 or PEOS_FS_* (fs.read)
     PEOS_SYS_fd_dup_to = 164,        // rdi=fd, rsi=target -> target, or -1: target becomes a descriptor of fd's object (its old one closed), same rights
     PEOS_SYS_mprotect = 141,         // rdi=addr, rsi=len, rdx=PEOS_PROT_* (0, READ, READ|WRITE or READ|EXEC) -> 0, -1, or -2 when not mmap memory (EXEC: jit)       // rdi=gpu fd, rsi=cmd, rdx=len (bytes) -> fd "done", or -1 (gpu; virgl)

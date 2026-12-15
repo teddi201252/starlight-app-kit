@@ -206,6 +206,13 @@ int64_t peos_path_scope_query(peos_path_scope_t *out);
 /* Event model. Every descriptor has rights (PEOS_FD_*) that can only shrink. */
 int64_t peos_fd_restrict(uint64_t fd, uint32_t keep_rights);
 int64_t peos_fd_rights(uint64_t fd);
+/* What one of the caller's descriptors is (peos/event_abi.h): its kind, its
+ * rights, a file's size, whether a pipe's other end is gone. 0 or -1. */
+int64_t peos_fd_info(uint64_t fd, peos_fd_info_t *out);
+/* The open file made size bytes long: shorter (what was past it is gone) or
+ * longer (zeros). The descriptor must be open for writing. 0 or PEOS_FS_*
+ * (peos/fs_abi.h): PEOS_FS_ENOTSUP when it is not a file on a disk. */
+int64_t peos_ftruncate(uint64_t fd, uint64_t size);
 /* A second descriptor of the same object, with the same rights. */
 int64_t peos_fd_dup(uint64_t fd);
 /* target becomes a descriptor of fd's object, with fd's rights (its old one

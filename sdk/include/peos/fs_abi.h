@@ -33,11 +33,11 @@
 /* peos_stat_ex flags */
 #define PEOS_STAT_NOFOLLOW 0x1u   /* the last component itself, not where it leads (lstat) */
 
-/* What symlink, readlink and stat_ex return when they fail (negative). */
+/* What symlink, readlink, stat_ex and ftruncate return when they fail (negative). */
 #define PEOS_FS_EFAIL        (-1)   /* anything else (an I/O error, out of memory) */
 #define PEOS_FS_ENOENT       (-2)   /* a component is not there */
 #define PEOS_FS_ELOOP        (-3)   /* more than PEOS_LINK_MAX_HOPS links */
-#define PEOS_FS_ENOTSUP      (-4)   /* the filesystem has no links (FAT32, exFAT, NTFS, APFS) */
+#define PEOS_FS_ENOTSUP      (-4)   /* the filesystem cannot: no links (FAT32, exFAT, NTFS, APFS); peos_ftruncate of what is not a file on a disk */
 #define PEOS_FS_EEXIST       (-5)   /* the name is taken */
 #define PEOS_FS_EINVAL       (-6)   /* not a link (readlink), a bad argument */
 #define PEOS_FS_EACCES       (-8)   /* not allowed: capability, path scope, a read-only disk */

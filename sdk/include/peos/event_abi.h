@@ -15,6 +15,30 @@
 #define PEOS_FD_TRANSFER  0x10u   /* send it to another process (later phase) */
 #define PEOS_FD_RIGHTS_ALL 0x1Fu
 
+/* What a descriptor is (peos_fd_info): its kind, its rights, a file's size
+ * (a pipe's: the bytes waiting in it), and for a pipe whether its other end
+ * is still open. */
+#define PEOS_FD_KIND_FILE    0u   /* a file on a disk or in the live root */
+#define PEOS_FD_KIND_TTY     1u   /* the console */
+#define PEOS_FD_KIND_PIPE    2u
+#define PEOS_FD_KIND_DEVICE  3u   /* /dev/null, /dev/zero */
+#define PEOS_FD_KIND_CHANNEL 4u
+#define PEOS_FD_KIND_EVENT   5u   /* a timer or a process */
+#define PEOS_FD_KIND_SHM     6u
+#define PEOS_FD_KIND_OTHER   7u   /* input, audio, GPU, camera, Bluetooth... */
+
+#define PEOS_FD_INFO_PIPE_READ   0x1u   /* the read end of a pipe */
+#define PEOS_FD_INFO_PIPE_WRITE  0x2u   /* the write end */
+#define PEOS_FD_INFO_PEER_GONE   0x4u   /* the other end of the pipe is closed */
+
+typedef struct {
+    uint32_t kind;     /* PEOS_FD_KIND_* */
+    uint32_t rights;   /* PEOS_FD_* */
+    uint64_t size;
+    uint32_t flags;    /* PEOS_FD_INFO_* */
+    uint32_t reserved; /* 0 */
+} peos_fd_info_t;
+
 /* What to wait for, and what was ready. */
 #define PEOS_WAIT_READ   0x1u     /* data to read, end of stream, timer expired, process exited */
 #define PEOS_WAIT_WRITE  0x2u     /* space to write, or the reader went away */
@@ -45,7 +69,7 @@ typedef struct {
 } peos_wait_addr_t;
 
 /* One descriptor to hand to the next spawned child, besides 0/1/2. */
-#define PEOS_SPAWN_MAX_FDS 8u
+#define PEOS_SPAWN_MAX_FDS 32u
 typedef struct {
     int32_t parent_fd;
     int32_t child_fd;    /* must be >= 3: 0/1/2 are passed as spawn arguments */
@@ -74,7 +98,14 @@ typedef struct {
     uint64_t fds;        /* peos_spawn_fd_t[fd_count], or 0 */
     int32_t stdin_fd, stdout_fd, stderr_fd;   /* the caller's, or -1 */
     uint32_t reserved;   /* 0 */
+    /* Since 2026-12-15 (a request of the old size has none): the child's
+     * working folder, resolved as the caller's paths are and within its
+     * scope; 0: the caller's. The program's path is the caller's, as given. */
+    uint64_t cwd;
+    uint32_t cwd_len;    /* 0..255 */
+    uint32_t reserved2;  /* 0 */
 } peos_spawn_t;
+#define PEOS_SPAWN_SIZE_V1 64u   /* the request before cwd */
 
 /* Channels: a pair of connected descriptors carrying bounded messages of up to
  * PEOS_CHANNEL_MSG_MAX bytes and up to PEOS_CHANNEL_FDS_MAX descriptors. A

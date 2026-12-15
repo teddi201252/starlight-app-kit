@@ -23,6 +23,7 @@ char *strcat(char *dest, const char *src);
 char *strncat(char *dest, const char *src, size_t n);
 char *strpbrk(const char *s, const char *accept);
 char *strtok(char *s, const char *delim);
+char *strtok_r(char *s, const char *delim, char **save);
 char *strndup(const char *s, size_t n);
 size_t strnlen(const char *s, size_t max);
 
