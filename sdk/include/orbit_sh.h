@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdint.h>
+
 // Orbit as sh (docs/peos_native_toolchain_plan.md, section 16, phase 8,
 // question 8): the part of the shell language the build of PeOS uses and
 // scripts usually do, with no fork. Pipes, $( ), ( ), if, for, while, case,
@@ -18,3 +20,11 @@ int orbit_sh_main(int argc, char **argv);
 // Where this program is, for the other Orbits of a pipeline (/bin/orbit
 // when not said; the host's test tool says its own).
 void orbit_sh_set_self(const char *path);
+
+// The Terminal (/bin/orbit with no words): one interpreter for all its
+// lines, so variables, functions and options stay from one line to the
+// next. input_fd is what is typed: a program reading it gets a pipe Orbit
+// feeds while it waits, and Ctrl+C there ends the programs running.
+void orbit_sh_interactive_init(int64_t input_fd);
+// One line of the Terminal: its status; *exit_requested when it was exit.
+int orbit_sh_run_line(const char *line, int *exit_requested);
