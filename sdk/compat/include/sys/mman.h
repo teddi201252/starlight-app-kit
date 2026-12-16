@@ -18,7 +18,12 @@
 #define MAP_NORESERVE 0x4000
 #define MAP_FAILED ((void *)-1)
 #define MAP_FILE 0   /* the BSD spelling of "not anonymous": nothing to set */
+/* Advice only (madvise does nothing with it); GCC's cc1plus reads its
+ * module files with MADV_RANDOM. */
 #define MADV_NORMAL 0
+#define MADV_RANDOM 1
+#define MADV_SEQUENTIAL 2
+#define MADV_WILLNEED 3
 #define MADV_DONTNEED 4
 
 #ifdef __cplusplus
