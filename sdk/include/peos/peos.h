@@ -260,6 +260,9 @@ int64_t peos_thread_spawn(void (*entry)(void *), void *arg, void *stack_top);
 uint64_t peos_waitpid(uint64_t pid, int *status);
 uint64_t peos_waitpid_flags(uint64_t pid, int *status, uint64_t flags);
 uint64_t peos_pipe(uint64_t out_pair[2]);
+// A pipe with PEOS_PIPE_* flags (peos/event_abi.h): PEOS_PIPE_TERMINAL for
+// the keys a person types to a program (the Terminal's).
+uint64_t peos_pipe_ex(uint64_t out_pair[2], uint32_t flags);
 int64_t peos_spawnv(const char *path, size_t len, const char *arg_str,
                     int64_t stdin_fd, int64_t stdout_fd, int64_t stderr_fd);
 uint64_t peos_fopen(const char *path, size_t len, uint64_t flags);

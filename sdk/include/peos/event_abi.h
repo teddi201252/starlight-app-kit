@@ -30,6 +30,12 @@
 #define PEOS_FD_INFO_PIPE_READ   0x1u   /* the read end of a pipe */
 #define PEOS_FD_INFO_PIPE_WRITE  0x2u   /* the write end */
 #define PEOS_FD_INFO_PEER_GONE   0x4u   /* the other end of the pipe is closed */
+#define PEOS_FD_INFO_TERMINAL    0x8u   /* a terminal's pipe: a person types at its other end */
+
+/* peos_pipe_ex's flags. PEOS_PIPE_TERMINAL: the pipe carries what a person
+ * types (the Terminal's keys to a program), so a program reading it talks
+ * with that person (a prompt, a line at a time): isatty() says yes. */
+#define PEOS_PIPE_TERMINAL       0x1u
 
 typedef struct {
     uint32_t kind;     /* PEOS_FD_KIND_* */
