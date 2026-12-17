@@ -61,17 +61,17 @@ def main() -> int:
             self.wfile.write(data)
 
         def log_message(self, fmt: str, *a) -> None:
-            print(f"  {self.client_address[0]} {fmt % a}")
+            print(f"  {self.client_address[0]} {fmt % a}", flush=True)
 
     server = http.server.ThreadingHTTPServer(("0.0.0.0", args.port), Handler)
-    print(f"Serving {archive.name} on port {args.port}. In PeOS, open Terminale and type:")
+    print(f"Serving {archive.name} on port {args.port}. In PeOS, open Orbit (the Terminal, >_ in the dock) and type:")
     print()
     print(f"  appget http://10.0.2.2:{args.port}{url_path}     (QEMU, VirtualBox NAT)")
     for ip in host_addresses():
         print(f"  appget http://{ip}:{args.port}{url_path}")
     print()
     print("UTM's shared network: the address of this Mac on bridge100 (often 192.168.64.1).")
-    print("Ctrl+C to stop.")
+    print("Ctrl+C to stop.", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

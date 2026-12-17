@@ -1,6 +1,8 @@
 # API reference
 
-Everything a Starlight app can use, as of SDK 1.7.0 (SLUI SDK 1.0.6). The
+Everything a Starlight app can use, in the SDK of this kit (its version is in
+`sdk/VERSION`, the SLUI SDK's in `sdk/SOURCE`; "SDK 1.0.18" next to a call
+says since when it is there). The
 headers in `sdk/include/peos/` are the source of truth; this page says what
 each part is for and shows it in use.
 
@@ -355,8 +357,12 @@ void slui_set_font_px(uint32_t font_px);
 
 - `slui_label_align`: `SLUI_ALIGN_LEFT` (starts at x), `CENTER` (centred on
   x), `RIGHT` (ends at x).
-- `slui_face` picks one of the skin's fonts for the labels after it; `NULL`
-  or `""` goes back to the default. Every frame starts with the default.
+- `slui_face` picks one of the skin's fonts for the labels after it (the
+  `slui_label*` calls, not the controls); `NULL` or `""` goes back to the
+  default. Every frame starts with the default.
+- `slui_set_font_px` sets the size of the text drawn after it, the
+  controls' too: a button's label, a field's text. `0` goes back to the
+  window's size.
 
 | Fonts | |
 |---|---|
@@ -438,7 +444,8 @@ whole address.
 | `SLUI_EVENT_TEXT_AREA` | the field | `text`, `text_len` |
 | `SLUI_EVENT_SCROLL_V` | the bar | `value`: the new offset |
 | `SLUI_EVENT_PANEL_INPUT` | the panel | `value`, `value2`: x and y scaled to 0..255 |
-| `SLUI_EVENT_KEY_DOWN`, `KEY_UP`, `KEY_REPEAT` | | `keycode` (`PEOS_KEY_*`), `mods` (`SLUI_MOD_SHIFT`, `CTRL`, `ALT`, `SUPER`) |
+| `SLUI_EVENT_CHAR` | | `text`: the character typed (UTF-8), `value`: its code point (see [Keyboard](#keyboard)) |
+| `SLUI_EVENT_KEY_DOWN`, `KEY_UP`, `KEY_REPEAT` | | `keycode` (`PEOS_KEY_*`), `mods` (`SLUI_MOD_SHIFT`, `CTRL`, `ALT`, `SUPER`, `KEYPAD`) |
 | `SLUI_EVENT_RESIZE` | | `value`, `value2`: the body's new width and height |
 | `SLUI_EVENT_HOST_ERROR` | | `text`: what Starlight could not do (`slui_last_host_error()` too) |
 | `SLUI_EVENT_LANGUAGE` | | `text`: the new language's code |
@@ -451,6 +458,35 @@ Keys reach the app when its window has the focus and no text field takes them.
 if (ev.type == SLUI_EVENT_TEXT_INPUT && ev.id == ID_NAME) snprintf(name, sizeof(name), "%s", ev.text);
 if (ev.type == SLUI_EVENT_KEY_DOWN && ev.keycode == PEOS_KEY_ESC) dialog_open = 0;
 if (ev.type == SLUI_EVENT_KEY_DOWN && ev.keycode == PEOS_KEY_S && (ev.mods & SLUI_MOD_CTRL)) save();
+```
+
+### Keyboard
+
+Two kinds of event, for two kinds of key:
+
+- **What the key writes** (a digit, a letter, `+`, `/`, `é`): `SLUI_EVENT_CHAR`,
+  with the character in `text` (UTF-8) and its code point in `value`. It
+  follows the keyboard's layout and Shift, and the numeric keypad's digits
+  come the same way. Use it for anything typed: a calculator's `7` and `*`,
+  a game's letters.
+- **What the key is** (Enter, Esc, Backspace, the arrows, F2, Ctrl+S):
+  `SLUI_EVENT_KEY_DOWN` (and `KEY_REPEAT` while held, `KEY_UP` when let go),
+  with `keycode` and `mods`. The `PEOS_KEY_*` codes are in `peos/peos.h`:
+  they name a place on the keyboard (PS/2 set 1 scancodes, `0xE0xx` for the
+  extended keys), not a character, so there is no `PEOS_KEY_PLUS`: `+` comes
+  as `SLUI_EVENT_CHAR`. `SLUI_MOD_KEYPAD` in `mods` says the key is on the
+  numeric keypad (`0x48` with it is the keypad's 8, without it the arrow up).
+
+Who gets them: a text field (`slui_text_input`, `slui_text_area`) while it
+has the keyboard (clicked, or `slui_focus(id)`) takes the characters and the
+editing keys for itself; otherwise they come to the app. A click on a button
+does not keep the keyboard.
+
+```c
+if (ev.type == SLUI_EVENT_CHAR && ev.value >= '0' && ev.value <= '9') digit(ev.value - '0');
+if (ev.type == SLUI_EVENT_CHAR && ev.value == '+') op('+');
+if (ev.type == SLUI_EVENT_KEY_DOWN && ev.keycode == PEOS_KEY_ENTER) equals();
+if (ev.type == SLUI_EVENT_KEY_DOWN && ev.keycode == PEOS_KEY_BACKSPACE) erase();
 ```
 
 ## SLUI: helpers
@@ -580,8 +616,17 @@ bytes. Calls return `(uint64_t)-1` (or a negative `int64_t`) on failure.
 | `peos_readdir(path, len, out, cap)` | The entries, one per line, folders ending in `/`. |
 | `peos_path_join`, `peos_path_parent`, `peos_path_basename` | |
 
-The C library is there too: `fopen`, `fgets`, `fprintf`, `snprintf`,
-`malloc`, `strcmp`... (`stdio.h`, `stdlib.h`, `string.h`).
+The C library is there too, PeOS's own (in `libpeos.a`, no other library
+to link):
+
+- `stdio.h`: `fopen`, `fgets`, `fread`, `fwrite`, `fprintf`, `printf`,
+  `snprintf`... The formats: `%d %i %u %x %X %c %s %p %%`, with `l`, `ll`,
+  `z`, a width, `-`, `0` and a precision, and the floating point ones
+  `%f %e %g` (and `%F %E %G`): `snprintf(s, n, "%g", 12.5)` writes `12.5`.
+- `stdlib.h`: `malloc`, `free`, `realloc`, `strtol`, `strtod`, `atoi`...
+- `string.h`, `ctype.h`: `strcmp`, `strlen`, `memcpy`, `isdigit`...
+- `math.h`: `double` works everywhere, with `sqrt`, `pow`, `sin`, `cos`,
+  `floor`, `fabs`, `fmod`...
 
 ```c
 // keep a note in the user's folder (needs fs.write and a paths=...:rw for it)
@@ -799,7 +844,8 @@ from PeOS's terminal.
 make serve APP_ID=myapp          # builds, packs dist/myapp.app.tar, serves it on port 8000
 ```
 
-It prints the command to type in PeOS's **Terminale** (Orbit), for example:
+It prints the command to type in **Orbit**, PeOS's Terminal (the `>_` icon
+in the dock), for example:
 
 ```
 appget http://10.0.2.2:8000/myapp.app.tar
@@ -807,11 +853,11 @@ appget http://10.0.2.2:8000/myapp.app.tar
 
 `10.0.2.2` is your machine as QEMU and VirtualBox (NAT) see it; for UTM's
 shared network or a bridged VM, use the other address it prints. The app goes
-into `/apps/myapp.app` and shows up within a second, in the app manager and,
+into `/apps/myapp.app` and shows up after a few seconds, in the app manager and,
 with `dock=yes` (the template has it), in the dock; running
 `appget` again replaces it with the new build. On the live ISO `/apps` is in
 RAM: install again after a restart.
 
 `make pack APP_ID=myapp` only writes the tar (`dist/myapp.app.tar`), to serve
-it some other way. An app in `/apps` with the name of a system app
-(`/system/apps`) is ignored.
+it some other way. An app in `/apps` with the name of a system app is
+ignored: `ls /system/apps` in Orbit lists the names already taken.

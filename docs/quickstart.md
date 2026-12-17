@@ -30,14 +30,16 @@ If your project has `examples/myapp/resources/`, files are copied to
 
 ## 4) Try it in PeOS
 
-Start PeOS in a VM (`make -C ../peos-starlight run-live`, or the ISO in
-VirtualBox, VMware, UTM), then serve the app from your machine:
+Start PeOS in a VM: download the ISO from https://peoverse.com/en/download.html
+and follow its steps for QEMU, VirtualBox, VMware or UTM (the live session is
+enough). Then serve the app from your machine:
 
 ```bash
 make APP_ID=myapp serve
 ```
 
-In PeOS, open Terminale and type the command it prints, e.g.
+In PeOS, open Orbit, the Terminal (the `>_` icon in the dock), and type the
+command it prints, e.g.
 
 ```
 appget http://10.0.2.2:8000/myapp.app.tar

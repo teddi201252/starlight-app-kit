@@ -58,7 +58,8 @@ from your machine:
 make APP_ID=calculator serve
 ```
 
-and type the command it prints in PeOS's Terminale, e.g.
+and type the command it prints in Orbit, PeOS's Terminal (the `>_` icon in
+the dock), e.g.
 `appget http://10.0.2.2:8000/calculator.app.tar`: the app shows up in the
 dock (`dock=yes` in its `app.ini`). Run both again after every change.
 
@@ -85,7 +86,7 @@ The template (`templates/main.c.tpl`) shows the pattern:
   size (0 x 0 until the first resize event: lay out for app.ini's size then);
 - the Soft UI controls: `slui_button_primary` (the group's main button),
   `slui_segment`, `slui_swatch`, plus the classic ones;
-- drawing beyond the controls (SLUI SDK 1.0.5): `slui_surface` (raised,
+- drawing beyond the controls: `slui_surface` (raised,
   inset, night cards), `slui_face` (the skin's fonts), `slui_label_align`,
   `slui_ring`, `slui_graph`, `slui_veil` (a modal dialog over the whole
   window);
