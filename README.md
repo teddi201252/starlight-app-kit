@@ -22,7 +22,11 @@ bundle in `dist/`.
 - source + manifest templates (`templates/`)
 - examples: `soft_ui` (the Soft UI drawing, a resizable window, a dialog, a
   notification) and `demo_kit` (the classic controls at a fixed size)
-- quickstart, API reference, troubleshooting and porting guides (`docs/`)
+- the guides (`docs/`): your first app inside PeOS (`docs/guides/first-app.md`),
+  the API reference, porting, Atlas, the interface guidelines; their order is
+  `docs/guides.json`, their Italian version `docs/it/`. They are the pages of
+  https://peoverse.com/en/developer/ (with the reference of every function,
+  made from the headers' comments)
 - `make serve`: install an app in a running PeOS VM over the network, no
   rebuild of PeOS
 

@@ -84,7 +84,7 @@ The bundle's manifest, `<id>.app/app.ini`. `#` and `;` start comments.
 | Key | Meaning | Example |
 |---|---|---|
 | `title` | The name in the dock, the title bar and the app manager. | `title=Calculator` |
-| `category` | `sistema`, `strumenti` or `svago`: the app manager's tabs. | `category=strumenti` |
+| `category` | `sistema` (system), `strumenti` (tools) or `svago` (fun): the app manager's tabs. The values are PeOS's own names, the same in every language. | `category=strumenti` |
 | `exec` | The program, relative to the bundle. | `exec=./app.bin` |
 | `args` | Its arguments, one string. | `args=--compact` |
 | `capabilities` | What it may do (below). Without the key: `fs.read` only. | `capabilities=fs.read, network` |
@@ -98,7 +98,7 @@ The bundle's manifest, `<id>.app/app.ini`. `#` and `;` start comments.
 | `dock` | `1` or `yes`: in the dock from the start. Without it the app is only in the app manager, until the user pins it to the dock. | `dock=yes` |
 | `version` | The app's version, for PeStore: an installed app is updated when the catalog has a newer one. | `version=1.0.0` |
 | `author` | Who made it, shown in PeStore. | `author=Ada` |
-| `store_category` | Its shelf in PeStore: `strumenti`, `giochi`, `media`, `sviluppo` or `internet`. | `store_category=strumenti` |
+| `store_category` | Its shelf in PeStore: `strumenti` (tools), `giochi` (games), `media`, `sviluppo` (development) or `internet`. | `store_category=strumenti` |
 | `min_peos` | The oldest PeOS it runs on (PeStore; default `0.14.0`). | `min_peos=0.14.0` |
 
 The `[resources]` section names files of the bundle, `key=./path`:
@@ -359,7 +359,8 @@ void slui_set_font_px(uint32_t font_px);
   x), `RIGHT` (ends at x).
 - `slui_face` picks one of the skin's fonts for the labels after it (the
   `slui_label*` calls, not the controls); `NULL` or `""` goes back to the
-  default. Every frame starts with the default.
+  default. Every frame starts with the default. The number in a font's
+  name is its size in pixels: `ui-14` is 14 px, `mono-64` 64 px.
 - `slui_set_font_px` sets the size of the text drawn after it, the
   controls' too: a button's label, a field's text. `0` goes back to the
   window's size.

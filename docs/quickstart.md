@@ -68,4 +68,4 @@ classic controls.
 Done: you can now distribute `dist/myapp.app/` directly (or
 `dist/myapp.app.tar`, from `make pack`, for `appget`).
 
-Next: [docs/api-reference.md](api-reference.md), every call with an example.
+Next: [the API reference](api-reference.md), every call with an example.

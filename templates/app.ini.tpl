@@ -1,9 +1,10 @@
 # Starlight app bundle
 title={{APP_NAME}}
-# The app manager's filter: sistema, strumenti or svago.
+# The app manager's filter: sistema (system), strumenti (tools) or svago (fun).
+# The values are PeOS's own names, the same in every language.
 category={{CATEGORY}}
-# For PeStore (make publish): the version, who made it, and its shelf there:
-# strumenti, giochi, media, sviluppo or internet.
+# For PeStore: the version, who made it, and its shelf there:
+# strumenti (tools), giochi (games), media, sviluppo (development) or internet.
 version=1.0.0
 author=
 store_category=strumenti
@@ -14,7 +15,7 @@ exec=./app.bin
 args=
 # Rights the app may use, comma separated: fs.read, fs.write, network, audio,
 # process, shm, display, input, mount, power, install, manage, debug, service,
-# nic (what each allows: docs/api-reference.md, Capabilities and paths).
+# nic (what each allows: https://peoverse.com/en/developer/guides/app-ini.html).
 # Omitted = fs.read only.
 capabilities=fs.read
 # Parts of the filesystem the app may touch, as path:rights (r, w or rw).

@@ -1,21 +1,32 @@
 # Troubleshooting
 
-## Standalone build fails (missing SDK)
-- Check that these files exist in `sdk/`:
-	- `sdk/include/peos/peos.h`
-	- `sdk/include/peos/starlight_ui.h`
-	- `sdk/crt0.S`
-	- `sdk/linker.ld`
-	- `sdk/lib/libpeos.a`
+## Inside PeOS
 
-## Build fails because `x86_64-elf-gcc` is missing
-- Install/configure the `x86_64-elf-*` cross-toolchain
-- Verify with:
-	- `x86_64-elf-gcc --version`
-	- `x86_64-elf-ld --version`
-	- `x86_64-elf-ar --version`
+### starbuild: the project has no src/ folder (or no bundle/app.ini)
+- Give `starbuild` the project's folder, the one that holds `src/`,
+  `bundle/` and `resources/`: `starbuild /projects/hello -o /apps/hello.app`,
+  not `/projects/hello/src`.
 
-## The window opens but stays see-through, or the app looks frozen
+### starbuild: the compiler stopped
+- The lines above it say the file and the line, and what is wrong there.
+  Fix it in Voyager (`open /projects/hello/src/main.c`), save and run
+  `starbuild` again. The app in `/apps` stays as it was until a build works.
+
+### The app does not show up in the dock
+- `dock=yes` in `bundle/app.ini` puts it in the dock; without it, it is in
+  the app manager only (Caps+Space, then its name, opens it either way).
+- It comes after a few seconds: Starlight looks at `/apps` now and then.
+- An app with the name of a system app is ignored: `ls /system/apps` lists
+  the names already taken. Pick another folder name (`/apps/mycalc.app`).
+
+### My project and my app are gone after a restart
+- In the live session everything is in memory: copy your project to a USB
+  stick (`cp -r /projects/hello /media1/`) before turning off. On an
+  installed PeOS, `/projects` and `/apps` stay on the disk.
+
+## In the app
+
+### The window opens but stays see-through, or the app looks frozen
 - Starlight waits for the app's first frame. If the layout subtracts from
   the body's size, check what `slui_viewport()` gives before the first
   `SLUI_EVENT_RESIZE`: 0 x 0. `W - 240` is then a huge number, and so is
@@ -28,11 +39,11 @@
   if (H < MIN_H) H = MIN_H;
   ```
 
-## Controls overlap or get cut when the window is small
+### Controls overlap or get cut when the window is small
 - Set `min_width`/`min_height` in `bundle/app.ini` to the smallest size your
   layout works at (or `resizable=0` for a fixed layout).
 
-## A label in a font does not show
+### A label in a font does not show
 - `slui_face()` takes the names of the fonts baked in Starlight's skin
   (`ui-13`, `ui-14`, `ui-15`, `ui-15-mid`, `ui-16`, `ui-16-mid`, `ui-17`,
   `ui-20`, `ui-22-mid`, `ui-24`, `ui-28-light`, `ui-30-light`, `ui-34-light`,
@@ -40,5 +51,21 @@
   `mono-24`, `mono-30-light`, `mono-32`, `mono-64`). `mono-64` has digits
   only. An unknown name falls back to the default font.
 
-## Headers or functions missing (`stdio.h`, `peos/notify.h`, `slui_surface`)
-- The SDK is older than the PeOS you target: `make sync-sdk PEOS=<tree>`.
+## With the SDK on your computer
+
+### The build fails: the SDK is missing
+- Check that these files are in the kit's `sdk/`:
+  - `sdk/include/peos/peos.h`
+  - `sdk/include/peos/starlight_ui.h`
+  - `sdk/crt0.S`
+  - `sdk/linker.ld`
+  - `sdk/lib/libpeos.a`
+
+### The build fails: `x86_64-elf-gcc` is missing
+- The kit builds with an `x86_64-elf-*` cross compiler on your `PATH`. Check
+  with `x86_64-elf-gcc --version`. Without one, build inside PeOS instead
+  (see Your first app): it needs nothing installed.
+
+### A header or a function is missing (`peos/notify.h`, `slui_surface`)
+- The kit is older than the PeOS you target: update it (`git pull` in the
+  kit's folder) and build again.

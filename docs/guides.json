@@ -1,0 +1,32 @@
+{
+  "comment": "The developer guides of peoverse.com/developer/ (tools/devdocs.py in PeOS), in order. en: the English source, a file or a file's ## sections ('file.md#Heading|Heading'); it: the Italian one (docs/it/<slug>.md).",
+  "sections": [
+    {"id": "start", "it": "Inizia", "en": "Get started"},
+    {"id": "slui", "it": "SLUI SDK", "en": "SLUI SDK"},
+    {"id": "libpeos", "it": "libpeos", "en": "libpeos"},
+    {"id": "inside", "it": "Dentro PeOS", "en": "Inside PeOS"},
+    {"id": "ports", "it": "Port", "en": "Ports"},
+    {"id": "pestore", "it": "PeStore", "en": "PeStore"},
+    {"id": "guidelines", "it": "Linee guida", "en": "Guidelines"},
+    {"id": "help", "it": "Aiuto", "en": "Help"}
+  ],
+  "guides": [
+    {"slug": "first-app", "section": "start", "en": "guides/first-app.md"},
+    {"slug": "from-your-computer", "section": "start", "en": "quickstart.md", "title_en": "From your computer"},
+    {"slug": "app-shape", "section": "slui", "en": "api-reference.md#The shape of an app"},
+    {"slug": "app-ini", "section": "slui", "en": "api-reference.md#app.ini|Capabilities and paths", "title_en": "app.ini and capabilities"},
+    {"slug": "layout-controls", "section": "slui", "en": "api-reference.md#SLUI: frames and layout|SLUI: controls", "title_en": "Layout and controls"},
+    {"slug": "drawing-text", "section": "slui", "en": "api-reference.md#SLUI: drawing|SLUI: text and fonts|SLUI: theme colours", "title_en": "Drawing, text and colours"},
+    {"slug": "events", "section": "slui", "en": "api-reference.md#SLUI: events|SLUI: helpers", "title_en": "Events and the keyboard"},
+    {"slug": "languages", "section": "slui", "en": "api-reference.md#Languages"},
+    {"slug": "files-time-threads", "section": "libpeos", "en": "api-reference.md#libpeos: files and folders|libpeos: time|libpeos: threads", "title_en": "Files, time and threads"},
+    {"slug": "system", "section": "libpeos", "en": "api-reference.md#libpeos: notifications|libpeos: network|libpeos: HTTP and HTTPS|libpeos: disks|libpeos: Wi-Fi|libpeos: themes|libpeos: system information", "title_en": "Network, notifications and the system"},
+    {"slug": "inside-peos", "section": "inside", "en": "guides/inside-peos.md"},
+    {"slug": "atlas", "section": "inside", "en": "guides/atlas.md"},
+    {"slug": "porting", "section": "ports", "en": "porting.md"},
+    {"slug": "publishing", "section": "pestore", "en": "api-reference.md#Publishing to PeStore|Installing an app in a VM", "title_en": "Publishing and installing"},
+    {"slug": "ui-guidelines", "section": "guidelines", "en": "guides/ui-guidelines.md"},
+    {"slug": "interface-versions", "section": "guidelines", "en": "guides/interface-versions.md"},
+    {"slug": "troubleshooting", "section": "help", "en": "troubleshooting.md"}
+  ]
+}
