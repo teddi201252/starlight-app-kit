@@ -49,6 +49,7 @@ grigio e ignora i clic). Il testo è in UTF-8.
 |---|---|---|
 | `slui_button(id, x, y, w, h, text)` | Un pulsante in rilievo. | `BUTTON` |
 | `slui_button_primary(id, x, y, w, h, enabled, text)` | Il pulsante principale del gruppo (Salva, OK): notte, scritta neon. | `BUTTON` |
+| `slui_link(id, x, y, w, h, "Studio Lumen\| · Tools")` | Un link: il testo prima di `\|` nel blu dei link, sottolineato sotto il mouse, nel carattere di `slui_face`, centrato in `h`; quello dopo `\|` continua accanto nel testo secondario (SLUI SDK 1.0.38). | `BUTTON` |
 | `slui_swatch(id, x, y, size, r, g, b, chosen, enabled)` | Una scelta di colore rotonda. | `BUTTON` |
 | `slui_segment(id, x, y, w, h, count, selected, enabled, "A\|B\|C")` | Un controllo a segmenti. | `SELECT` (indice) |
 | `slui_toggle(id, x, y, w, h, value, text)` | Un interruttore. | `TOGGLE` (0/1) |

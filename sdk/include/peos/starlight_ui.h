@@ -143,7 +143,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 37u
+#define SLUI_SDK_VERSION_PATCH 38u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -399,6 +399,12 @@ void slui_button_primary(uint32_t id,
 // The lit key of a group (the = of the Calculator): neon, its label night;
 // whiter under the mouse. Answered with SLUI_EVENT_BUTTON (SLUI SDK 1.0.23).
 void slui_button_neon(uint32_t id, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *text);
+// A link (SLUI SDK 1.0.38): text in the link's blue, in the face of slui_face,
+// centred in the height h, from x; under the mouse its hover tone and a line
+// under it. Only the text is the target (w: at most this wide). A click
+// comes as SLUI_EVENT_BUTTON with id, as a button's. "link|rest": rest
+// follows the link on the line, in the secondary text (" Â· Strumenti").
+void slui_link(uint32_t id, uint32_t x, uint32_t y, uint32_t w, uint32_t h, const char *text);
 // A tab of a row of tabs (SLUI SDK 1.0.30; design/pegasus-barra/): a pill of
 // w x h, its title on the left (cut with an ellipsis when it does not fit),
 // a x at its right. The open one (current) is night with a neon dot, the

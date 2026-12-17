@@ -43,12 +43,27 @@ def main():
     if not token:
         print("portal: PORTAL_TOKEN=<the token from the portal's Account page>", file=sys.stderr)
         return 2
+    base = a.portal.rstrip("/")
+    try:   # the token first: a wrong one says so before the package goes up
+        with urllib.request.urlopen(urllib.request.Request(base + "/api/v1/whoami", headers={"Authorization": "Bearer " + token}),
+                                    timeout=30) as r:
+            who = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            print("portal: %s" % json.load(e).get("error", "HTTP %d" % e.code), file=sys.stderr)
+        except ValueError:
+            print("portal: HTTP %d" % e.code, file=sys.stderr)
+        return 1
+    except OSError as e:
+        print("portal: %s does not answer (%s)" % (base, e), file=sys.stderr)
+        return 1
+    print("portal: %s, as %s" % (base, who.get("name", "?")))
     files = [("package", a.tar.name, a.tar.read_bytes(), "application/x-tar")]
     if a.shots and a.shots.is_dir():
         for p in sorted(a.shots.glob("*.png"))[:6]:
             files.append(("shots", p.name, p.read_bytes(), "image/png"))
     body, ctype = multipart({"lang": a.lang, "submit": "0" if a.no_submit else "1"}, files)
-    req = urllib.request.Request(a.portal.rstrip("/") + "/api/v1/upload", data=body, method="POST",
+    req = urllib.request.Request(base + "/api/v1/upload", data=body, method="POST",
                                  headers={"Content-Type": ctype, "Authorization": "Bearer " + token})
     try:
         with urllib.request.urlopen(req, timeout=300) as r:

@@ -215,6 +215,7 @@ out and ignores clicks). Text is UTF-8.
 |---|---|---|
 | `slui_button(id, x, y, w, h, text)` | A raised button. | `BUTTON` |
 | `slui_button_primary(id, x, y, w, h, enabled, text)` | The group's main button (Save, OK): night, neon label. | `BUTTON` |
+| `slui_link(id, x, y, w, h, "Studio Lumen\| · Tools")` | A link: the text before `\|` in the link's blue, underlined under the mouse, in the face of `slui_face`, centred in `h`; what follows `\|` goes on after it in the secondary text (SLUI SDK 1.0.38). | `BUTTON` |
 | `slui_swatch(id, x, y, size, r, g, b, chosen, enabled)` | A round colour choice. | `BUTTON` |
 | `slui_segment(id, x, y, w, h, count, selected, enabled, "A\|B\|C")` | A segmented control. | `SELECT` (index) |
 | `slui_toggle(id, x, y, w, h, value, text)` | A switch. | `TOGGLE` (0/1) |

@@ -9,7 +9,7 @@
  *   apps/<id>/...      each app's tar, icon and screenshots, each with its
  *                      SHA-256 in the catalog: a changed file is refused
  *
- *   {"format": 1, "updated": "2026-11-10", "featured": "lavagna",
+ *   {"format": 1, "serial": 42, "updated": "2026-11-10", "featured": "lavagna",
  *    "apps": [{"id": "lavagna", "name": "Lavagna", "version": "1.3.0",
  *              "author": "...", "category": "strumenti",
  *              "summary": {"it": "...", "en": "..."},
@@ -20,6 +20,13 @@
  *              "tar": "apps/lavagna/1.3.0/lavagna.app.tar", "sha256": "<hex>",
  *              "icon": {"path": "apps/lavagna/icon.png", "sha256": "<hex>"},
  *              "shots": [{"path": "...", "sha256": "<hex>"}]}]}
+ *
+ * serial (the developer portal, docs/developer-portal-plan.md, phase 4): a
+ * number that only grows, from one catalog signed to the next. PeStore keeps
+ * the highest it has seen and refuses a lower one, signed well or not: an old
+ * catalog cannot bring back an app that was taken away. 0 when missing (the
+ * catalogs from before the portal). An app's "author_url" is its developer's
+ * page on the portal, kept only when it is an https:// address.
  *
  * Unknown keys are skipped: later catalogs may say more. The parsing is pure
  * (tests/host/test_store.c); store_verify uses mbedTLS. */
@@ -45,6 +52,7 @@ typedef struct {
     char name[64];
     char version[24];
     char author[64];
+    char author_url[160];       /* the developer's page on the portal (https:// only; "" if none) */
     char category[24];          /* store_category: strumenti, giochi, media, sviluppo, internet... */
     char summary_it[160], summary_en[160];
     char description_it[1024], description_en[1024];
@@ -62,6 +70,7 @@ typedef struct {
 
 typedef struct {
     uint32_t format;
+    uint64_t serial;
     char updated[16];
     char featured[48];
     store_app_t *apps;          /* malloc'd */
