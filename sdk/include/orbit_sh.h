@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 // Orbit as sh (docs/peos_native_toolchain_plan.md, section 16, phase 8,
@@ -28,3 +29,14 @@ void orbit_sh_set_self(const char *path);
 void orbit_sh_interactive_init(int64_t input_fd);
 // One line of the Terminal: its status; *exit_requested when it was exit.
 int orbit_sh_run_line(const char *line, int *exit_requested);
+
+// What a person types to a program running in the Terminal: shown and
+// edited like Orbit's own line (orbit_line: Backspace, arrows, these lines'
+// history), sent to feed whole, with its \n, on Enter. Returns
+// ORBIT_KEYS_STOP for a Ctrl+C (the caller ends the programs) and
+// ORBIT_KEYS_EOF for a Ctrl+D on an empty line (the caller closes feed: the
+// end of the program's input). orbit_sh_keys_begin: a new program, a new line.
+#define ORBIT_KEYS_STOP 0x1
+#define ORBIT_KEYS_EOF  0x2
+void orbit_sh_keys_begin(void);
+int orbit_sh_pass_keys(int64_t feed, const char *buf, size_t n);
