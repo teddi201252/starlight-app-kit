@@ -9,6 +9,10 @@
  *   ...each piece of the download: appinstall_feed(ai, data, len)...
  *   appinstall_finish(ai, sha256_or_NULL)  -> 0, or -1 with ai->error
  *   appinstall_free(ai);
+ *
+ * A package of Atlas (peos/atlas.h) the same way: appinstall_begin_package
+ * wants one top folder of that exact name with a package.ini, keeps the
+ * symbolic links that stay inside it, and moves it to the target given.
  */
 #ifndef PEOS_APPINSTALL_H
 #define PEOS_APPINSTALL_H
@@ -26,6 +30,9 @@ struct appinstall {
     char incoming[160];         /* <apps>/.incoming */
     char bundle[128];           /* the one top folder, <Name>.app */
     char error[128];            /* why it failed (English, for logs) */
+    char top[128];              /* a package: the top folder it must have ("" for an app) */
+    char manifest[32];          /* the file the top folder must hold: app.ini, package.ini */
+    char target[256];           /* a package: where the top folder goes ("" for an app) */
     uint64_t bytes;             /* fed so far */
     uint32_t files;
     int replaced;               /* finish: a bundle of that name was there */
@@ -34,6 +41,11 @@ struct appinstall {
 
 /* NULL: no memory, or the incoming folder cannot be made. */
 appinstall_t *appinstall_begin(const char *apps_dir);
+/* A package's archive: the top folder must be `top` (zlib-1.3.1), it is
+ * unpacked in <staging_dir>/.incoming and moved to target
+ * (/packages/zlib/1.3.1), which must not be there yet. NULL: no memory, or
+ * the incoming folder cannot be made. */
+appinstall_t *appinstall_begin_package(const char *staging_dir, const char *top, const char *target);
 /* 0 go on, 1 the archive ended, -1 broken (ai->error). */
 int appinstall_feed(appinstall_t *ai, const uint8_t *data, size_t len);
 /* The bundle into place. sha256: 32 bytes the whole stream must hash to,
