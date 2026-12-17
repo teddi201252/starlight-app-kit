@@ -2,6 +2,33 @@
 
 ## Pubblicare su PeStore
 
+Le app arrivano su PeStore da PeOS Developer, https://developer.peoverse.com:
+un account (un'email, o GitHub), poi ogni versione si carica, viene
+controllata subito e provata da una persona prima di andare su PeStore. Le
+app sono gratuite.
+
+1. Nella pagina Account del portale, crea un token.
+2. Nel kit:
+
+   ```sh
+   PORTAL_TOKEN=peos_... make publish APP_ID=myapp
+   ```
+
+   Impacchetta l'app, la carica con le schermate
+   (`examples/<id>/store/*.png`, fino a sei, 1280x800) e scrive i controlli:
+   il pacchetto, `app.ini`, il programma (un ELF di PeOS), le capability che
+   le tue chiamate vogliono contro quelle che `app.ini` chiede, i testi in
+   italiano e in inglese, l'icona e le schermate. Con i controlli verdi la
+   versione va in revisione.
+3. Il portale mostra a che punto è (in revisione, approvata, rifiutata con
+   una nota, pubblicata) e manda un'email quando la revisione è fatta. Lo
+   stesso si fa dalle pagine del portale, caricando il `.app.tar` di
+   `make pack`.
+
+Ogni versione vuole un `version=` più alto di quella pubblicata.
+
+### Uno store tuo
+
 PeStore (PeOS 0.14.0) installa le app da un catalogo di file statici,
 firmato: `catalog.json`, `catalog.json.sig` e per ogni app il tar, l'icona e
 le schermate.

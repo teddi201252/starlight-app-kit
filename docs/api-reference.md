@@ -144,6 +144,18 @@ needs one it lacks fails (and the kernel logs `[CAP] denied`).
 | `debug` | Kernel counters and test hooks. |
 | `service` | Registering a name in the service registry. |
 | `nic` | Raw Ethernet frames (netd only). |
+| `net.listen` | Accepting TCP connections (a server; netd checks it). |
+| `gpu` | The GPU: its buffers and work (`peos/gpu.h`, OpenGL through Mesa). |
+| `jit` | Writing code and running it: pages written, then made runnable, never both at once. |
+| `microphone` | Recording from a microphone (`peos/mic.h`). |
+| `camera` | The cameras' frames (`peos/camera.h`). |
+| `gamepad` | Game controllers: buttons and vibration (`peos/gamepad.h`). |
+| `screen.capture` | Reading the screen and other windows (Starlight checks it). |
+| `fileop` | Asking PeOS's file service to copy, move and delete (`peos/fileop.h`). |
+| `time` | Setting the system's clock. |
+| `disks.admin` | Changing disks: tables, partitions, formatting (`peos/disks.h`). |
+| `bluetooth.devices` | Bluetooth devices: search, pair, forget, the radio. |
+| `bluetooth` | Bluetooth adapters' raw packets (bluetoothd only). |
 
 `paths` lists absolute prefixes with `r`, `w` or `rw`, separated by commas:
 
@@ -819,6 +831,30 @@ if (peos_sysinfo(&si) == 0) printf("up %u s\n", (unsigned)(si.uptime_ns / 100000
 ```
 
 ## Publishing to PeStore
+
+Apps reach PeStore through PeOS Developer, https://developer.peoverse.com:
+an account (an email, or GitHub), then each version is uploaded, checked at
+once and tried by a person before it goes on PeStore. Apps are free.
+
+1. On the portal's Account page, make a token.
+2. In the kit:
+
+   ```sh
+   PORTAL_TOKEN=peos_... make publish APP_ID=myapp
+   ```
+
+   It packs the app, uploads it with the screenshots
+   (`examples/<id>/store/*.png`, up to six, 1280x800) and prints the checks:
+   the package, `app.ini`, the program (a PeOS ELF), the capabilities your
+   calls need against the ones `app.ini` asks for, the texts in Italian and
+   English, the icon and the screenshots. Green, the version goes to review.
+3. The portal shows where it stands (in review, approved, rejected with a
+   note, published) and sends an email when the review is done. The same can
+   be done from the portal's pages, uploading the `.app.tar` of `make pack`.
+
+Each version needs a higher `version=` than the one published.
+
+### A store of your own
 
 PeStore (PeOS 0.14.0) installs apps from a catalog of static files, signed:
 `catalog.json`, `catalog.json.sig` and each app's tar, icon and screenshots.

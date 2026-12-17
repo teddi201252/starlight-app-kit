@@ -68,6 +68,18 @@ chiamata che ne vuole una che manca fallisce (e il kernel scrive nel log
 | `debug` | I contatori del kernel e gli agganci per le prove. |
 | `service` | Registrare un nome nel registro dei servizi. |
 | `nic` | Frame Ethernet grezzi (solo netd). |
+| `net.listen` | Accettare connessioni TCP (un server; la controlla netd). |
+| `gpu` | La GPU: i suoi buffer e il suo lavoro (`peos/gpu.h`, OpenGL con Mesa). |
+| `jit` | Scrivere codice ed eseguirlo: pagine scritte, poi rese eseguibili, mai le due cose insieme. |
+| `microphone` | Registrare da un microfono (`peos/mic.h`). |
+| `camera` | I fotogrammi delle telecamere (`peos/camera.h`). |
+| `gamepad` | I controller: tasti e vibrazione (`peos/gamepad.h`). |
+| `screen.capture` | Leggere lo schermo e le altre finestre (la controlla Starlight). |
+| `fileop` | Chiedere al servizio dei file di PeOS di copiare, spostare ed eliminare (`peos/fileop.h`). |
+| `time` | Impostare l'orologio del sistema. |
+| `disks.admin` | Cambiare i dischi: tabelle, partizioni, formattazione (`peos/disks.h`). |
+| `bluetooth.devices` | I dispositivi Bluetooth: cercare, associare, dimenticare, la radio. |
+| `bluetooth` | I pacchetti grezzi degli adattatori Bluetooth (solo bluetoothd). |
 
 `paths` elenca prefissi assoluti con `r`, `w` o `rw`, separati da virgole:
 

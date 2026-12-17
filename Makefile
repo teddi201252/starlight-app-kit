@@ -126,11 +126,19 @@ pack: build
 
 # PeStore (PeOS 0.14.0): the app into a store folder, the catalog signed.
 # Upload STORE as it is to the store's address (scripts/publish_app.py).
+# With PORTAL_TOKEN (the portal's Account page): the app goes up to PeOS
+# Developer (https://developer.peoverse.com), checked, and to review
+# (scripts/portal_upload.py). Without it, the store's own key signs a store
+# folder here (scripts/publish_app.py).
 STORE ?= store
 KEY ?= $(HOME)/.peos/keys/store.key
 publish: pack
+ifneq ($(PORTAL_TOKEN),)
+	python3 scripts/portal_upload.py --tar "$(DIST_TAR)" --shots "examples/$(APP_ID)/store"
+else
 	python3 scripts/publish_app.py --app-id "$(APP_ID)" --app-dir "examples/$(APP_ID)" --tar "$(DIST_TAR)" \
 		--store "$(STORE)" --key "$(KEY)" $(if $(FEATURED),--featured) $(if $(MIN_PEOS),--min-peos "$(MIN_PEOS)")
+endif
 
 # An app built elsewhere, as a port (BUNDLE=../peos-d2d/out/d2d.app): its
 # app.ini and resources/ are read from the bundle itself.
