@@ -13,6 +13,11 @@ extern "C" {
 #endif
 int utimes(const char *path, const struct timeval times[2]);   /* busybox.c, over utimensat */
 int settimeofday(const struct timeval *tv, const void *tz);   /* EPERM: the clock is set by the system */
+/* the names of the interval timers; PeOS has none (no setitimer): a port
+   builds without them (git: NO_STRUCT_ITIMERVAL) */
+#define ITIMER_REAL 0
+#define ITIMER_VIRTUAL 1
+#define ITIMER_PROF 2
 #ifdef __cplusplus
 }
 #endif

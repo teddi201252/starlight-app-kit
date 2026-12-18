@@ -1,7 +1,9 @@
 # Atlas, i pacchetti
 
 Atlas installa programmi e librerie per programmare in PeOS: GCC, make,
-Python, NASM, Lua, zlib, SQLite e altro. È il comando `atlas`, in Orbit.
+Python, NASM, Lua e LuaJIT, git, curl, pkg-config, e librerie come zlib,
+SQLite, OpenSSL, SDL3, OpenAL, FreeType, Mesa (OpenGL) e GLFW. È il comando
+`atlas`, in Orbit.
 
 ```sh
 atlas update              # the list of packages, from PeOS's server
@@ -37,8 +39,19 @@ Così, dopo `atlas install zlib`, a `gcc z.c -lz` non serve altro.
 - Un'installazione interrotta (la rete persa, il computer spento) non lascia
   mezzo pacchetto nella vista: `atlas repair` pulisce quello che resta.
 
+## git
+
+`atlas install git` porta git con curl e OpenSSL. Funziona sulle cartelle
+di PeOS e in HTTPS: `git clone https://...`, `pull`, e `push` con un token
+come password. Gli indirizzi SSH (`git@...`) non ci sono ancora. Il
+Terminale non nasconde ancora quello che scrivi: un token scritto alla
+richiesta si vede, quindi tienilo nell'archivio di git (`git config --global
+credential.helper store`) e scrivilo una volta sola.
+
 ## Un pacchetto tuo
 
 I pacchetti si costruiscono dalle ricette: una ricetta dice dove sono i
-sorgenti e come si costruiscono. Le ricette saranno pubbliche nel
-repository `peos-packages`, con le istruzioni per scriverne una.
+sorgenti e come si costruiscono. Le ricette sono pubbliche nel
+repository [peos-packages](https://github.com/teddi201252/peos-packages),
+con le istruzioni per scriverne una; la tua la proponi lì con una pull
+request.

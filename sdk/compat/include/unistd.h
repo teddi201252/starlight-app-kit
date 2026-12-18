@@ -113,6 +113,7 @@ int setegid(gid_t gid);
 int chroot(const char *path);
 int fchdir(int fd);
 char *ttyname(int fd);
+char *getpass(const char *prompt);   /* the prompt to stderr, a line of stdin (getpass.c) */
 #ifdef __cplusplus
 }
 #endif

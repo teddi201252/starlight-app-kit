@@ -261,6 +261,9 @@ typedef struct {
     uint32_t cursor;
 } slui_grid_t;
 
+// A stack: boxes one after the other in x, y, w, h, down
+// (SLUI_STACK_VERTICAL) or across, <spacing> between them. Begin it once a
+// frame, then ask slui_stack_next for each box.
 static inline void slui_stack_begin(slui_stack_t *stack,
                                     uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                                     slui_stack_axis_t axis, uint32_t spacing) {
@@ -274,6 +277,8 @@ static inline void slui_stack_begin(slui_stack_t *stack,
     stack->axis = axis;
 }
 
+// The next box of the stack, <primary_size> tall (down) or wide (across),
+// as wide or as tall as the stack. 0 when it does not fit any more.
 static inline int slui_stack_next(slui_stack_t *stack, uint32_t primary_size,
                                   uint32_t *out_x, uint32_t *out_y,
                                   uint32_t *out_w, uint32_t *out_h) {
@@ -307,6 +312,8 @@ static inline int slui_stack_next(slui_stack_t *stack, uint32_t primary_size,
     return 1;
 }
 
+// A grid: x, y, w, h cut into cols x rows equal cells, gap_x and gap_y
+// between them. Begin it once a frame.
 static inline void slui_grid_begin(slui_grid_t *grid,
                                    uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                                    uint32_t cols, uint32_t rows,
@@ -323,6 +330,7 @@ static inline void slui_grid_begin(slui_grid_t *grid,
     grid->cursor = 0u;
 }
 
+// The size of one cell of the grid. 0 when the gaps take all the room.
 static inline int slui_grid_metrics(const slui_grid_t *grid, uint32_t *cell_w, uint32_t *cell_h) {
     if (!grid || !cell_w || !cell_h || grid->cols == 0u || grid->rows == 0u) return 0;
 
@@ -335,6 +343,7 @@ static inline int slui_grid_metrics(const slui_grid_t *grid, uint32_t *cell_w, u
     return (*cell_w > 0u && *cell_h > 0u) ? 1 : 0;
 }
 
+// The box of the cell at <col>, <row> (from 0). 0 outside the grid.
 static inline int slui_grid_cell(const slui_grid_t *grid, uint32_t col, uint32_t row,
                                  uint32_t *out_x, uint32_t *out_y,
                                  uint32_t *out_w, uint32_t *out_h) {
@@ -358,6 +367,7 @@ static inline int slui_grid_cell(const slui_grid_t *grid, uint32_t col, uint32_t
     return 1;
 }
 
+// The next cell, a row at a time from the top left. 0 after the last one.
 static inline int slui_grid_next(slui_grid_t *grid,
                                  uint32_t *out_x, uint32_t *out_y,
                                  uint32_t *out_w, uint32_t *out_h) {
@@ -375,15 +385,24 @@ static inline int slui_grid_next(slui_grid_t *grid,
     return 1;
 }
 
+// A frame: begin it, draw every control of the window, end it. Starlight
+// shows the whole frame at once at slui_end_frame; the next frame replaces
+// it. slui_set_font_px sets the size of the text that follows in the frame
+// (0: the default size). slui_focus gives the keyboard focus to the control
+// <id>, as if the user had reached it with Tab.
 void slui_begin_frame(void);
 void slui_end_frame(void);
 void slui_set_font_px(uint32_t font_px);
 void slui_focus(uint32_t id);
 
+// A line of text with its top left at x, y: in the colour r, g, b, or in
+// a colour of the theme (slui_label_theme), which follows day and night.
 void slui_label(uint32_t x, uint32_t y, const char *text,
                 uint8_t r, uint8_t g, uint8_t b);
 void slui_label_theme(uint32_t x, uint32_t y, slui_color_token_t token, const char *text);
 
+// A raised button; slui_button_state with enabled 0 greys it out and
+// ignores its clicks. A click is SLUI_EVENT_BUTTON with its id.
 void slui_button(uint32_t id,
                  uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                  const char *text);
@@ -438,6 +457,8 @@ typedef enum {
 } slui_menu_kind_t;
 #define SLUI_MENU_CHOSEN 1u
 #define SLUI_MENU_ON 2u
+// The item, of one of the kinds above, with SLUI_MENU_CHOSEN and
+// SLUI_MENU_ON in flags; hint is SLUI_MENU_ROW's shortcut (or NULL).
 void slui_menu_item(uint32_t id, slui_menu_kind_t kind, uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                     uint32_t flags, uint8_t enabled, const char *text, const char *hint);
 // A colour to choose (an accent): a round raised button of size x size with
@@ -453,6 +474,9 @@ void slui_segment(uint32_t id,
                   uint32_t option_count, uint32_t selected,
                   uint8_t enabled, const char *options_pipe);
 
+// A slider w wide, from min_v to max_v, at value. Moved, it sends
+// SLUI_EVENT_SLIDER with the new value: the app keeps it and draws the
+// slider with it in the next frame. _state with enabled 0 greys it out.
 void slui_slider_u32(uint32_t id,
                      uint32_t x, uint32_t y, uint32_t w,
                      uint32_t min_v, uint32_t max_v, uint32_t value);
@@ -461,6 +485,8 @@ void slui_slider_u32_state(uint32_t id,
                            uint32_t min_v, uint32_t max_v, uint32_t value,
                            uint8_t enabled);
 
+// A switch with its label: value 1 on, 0 off. A click sends
+// SLUI_EVENT_TOGGLE with the new value.
 void slui_toggle(uint32_t id,
                  uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                  uint8_t value, const char *text);
@@ -468,6 +494,8 @@ void slui_toggle_state(uint32_t id,
                        uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                        uint8_t value, uint8_t enabled, const char *text);
 
+// A drop-down list of option_count options "A|B|C", the selected one
+// shown. A choice sends SLUI_EVENT_SELECT with its index.
 void slui_select(uint32_t id,
                  uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                  uint32_t option_count, uint32_t selected,
@@ -482,6 +510,7 @@ void slui_select_state(uint32_t id,
 void slui_context_menu(uint32_t id,
                        uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                        uint32_t option_count, const char *options_pipe);
+// The same, with enabled 0: the area answers no right click.
 void slui_context_menu_state(uint32_t id,
                              uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                              uint32_t option_count, uint8_t enabled,
@@ -540,6 +569,12 @@ void slui_press_zone(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 // the real text in SLUI_EVENT_TEXT_INPUT.
 void slui_text_secret(uint32_t field_id);
 
+// A one-line field showing text (at most max_chars characters). Each change
+// sends SLUI_EVENT_TEXT_INPUT with the whole text, Enter in it a
+// SLUI_EVENT_KEY_DOWN; the app keeps the text and gives it back each frame.
+// slui_text_area is the same in more lines (SLUI_EVENT_TEXT_AREA), scrolled
+// by Starlight. slui_text_input_state and slui_text_area_state with enabled
+// 0: read only, greyed out.
 void slui_text_input(uint32_t id,
                      uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                      uint32_t max_chars, const char *text);
@@ -553,6 +588,10 @@ void slui_text_area_state(uint32_t id,
                           uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                           uint32_t max_chars, uint8_t enabled, const char *text);
 
+// A vertical scroll bar for content_h pixels of content shown in h,
+// scrolled by offset. Dragged or wheeled, it sends SLUI_EVENT_SCROLL_V with
+// the new offset. slui_panel_input is an invisible area that reports where
+// it is pressed: SLUI_EVENT_PANEL_INPUT, x and y scaled to 0..255.
 void slui_scroll_v(uint32_t id,
                    uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                    uint32_t content_h, uint32_t offset);
@@ -563,9 +602,16 @@ void slui_panel_input(uint32_t id,
                       uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                       uint8_t enabled);
 
+// What is drawn after slui_clip_push shows only inside x, y, w, h, until
+// the matching slui_clip_pop (a scrolled list's rows).
 void slui_clip_push(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 void slui_clip_pop(void);
 
+// A separator line w wide; rectangles filled with a colour (slui_rect), with
+// alpha (slui_rect_a), with a colour of the theme (slui_rect_theme,
+// slui_rect_a_theme), or with four
+// corners' colours blended across it (slui_gradient_fill_2d: top left, top
+// right, bottom left, bottom right).
 void slui_separator(uint32_t x, uint32_t y, uint32_t w);
 void slui_rect(uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                uint8_t r, uint8_t g, uint8_t b);
@@ -618,6 +664,8 @@ void slui_surface(slui_surface_kind_t kind, uint32_t x, uint32_t y, uint32_t w, 
 // "mono-16", "mono-64"...); NULL or "" back to the font size's. Each frame
 // starts with the default.
 void slui_face(const char *name);
+// A label in the face of slui_face, its top at y, starting at x, centred
+// on it or ending at it (align); in r, g, b or a colour of the theme.
 void slui_label_align(uint32_t x, uint32_t y, slui_align_t align, const char *text,
                       uint8_t r, uint8_t g, uint8_t b);
 void slui_label_align_theme(uint32_t x, uint32_t y, slui_align_t align, slui_color_token_t token,
@@ -630,6 +678,7 @@ void slui_label_align_theme(uint32_t x, uint32_t y, slui_align_t align, slui_col
 // design is the implementation).
 void slui_label_in(uint32_t x, uint32_t y, uint32_t w, uint32_t h, slui_align_t align, const char *text,
                    uint8_t r, uint8_t g, uint8_t b);
+// The same in a colour of the theme, which follows day and night.
 void slui_label_in_theme(uint32_t x, uint32_t y, uint32_t w, uint32_t h, slui_align_t align,
                          slui_color_token_t token, const char *text);
 // Where a label's y goes for its capitals to sit in the middle of y .. y + h
@@ -655,8 +704,12 @@ void slui_graph(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint16_t *
 #define SLUI_GESTURE_ARROW 1u
 #define SLUI_GESTURE_TRAIL 2u
 #define SLUI_GESTURE_GREY 3u
+// The shape, in one of the SLUI_GESTURE_* styles.
 void slui_gesture(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t style, uint8_t r, uint8_t g, uint8_t b,
                   const char *shape);
+// A row of a list: title and, under it, subtitle (or NULL). A click
+// selects it (SLUI_EVENT_BUTTON), a double click opens it
+// (SLUI_EVENT_DOUBLE_CLICK); enabled 0 greys it out.
 void slui_list_item(uint32_t id,
                     uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                     uint8_t enabled,
@@ -699,10 +752,12 @@ typedef enum {
     SLUI_DIALOG_RESULT_DISCARD = 3,   /* the third button ("Don't save") */
 } slui_dialog_result_t;
 
+/* The larger of a and b (for the dialog's layout). */
 static inline uint32_t slui_dialog_max_u32(uint32_t a, uint32_t b) {
     return (a > b) ? a : b;
 }
 
+/* The length of s in bytes, 0 for NULL (the dialog's helpers need no libc). */
 static inline uint32_t slui_dialog_strlen(const char *s) {
     uint32_t n = 0u;
     if (!s) return 0u;
@@ -710,6 +765,7 @@ static inline uint32_t slui_dialog_strlen(const char *s) {
     return n;
 }
 
+/* src into dst, cut to cap - 1 bytes and ended with a 0; NULL is "". */
 static inline void slui_dialog_copy(char *dst, uint32_t cap, const char *src) {
     uint32_t i = 0u;
     if (!dst || cap == 0u) return;
@@ -721,6 +777,8 @@ static inline void slui_dialog_copy(char *dst, uint32_t cap, const char *src) {
     dst[i] = '\0';
 }
 
+/* src cut into lines of at most max_chars_per_line characters, at the
+ * spaces where it can, into out (at most max_lines): how many lines. */
 static inline uint32_t slui_dialog_wrap_lines(const char *src,
                                               uint32_t max_chars_per_line,
                                               char out[][SLUI_DIALOG_LINE_CAP],
@@ -859,6 +917,9 @@ static inline void slui_dialog_draw_flags(const slui_dialog_t *dlg,
     }
 }
 
+/* The dialog prepared by slui_dialog_prepare, with Cancel and the main
+ * button; drawn every frame while it is open, after the window's controls.
+ * The viewport and colour tags are not used any more. */
 static inline void slui_dialog_draw(const slui_dialog_t *dlg,
                                     uint32_t viewport_w, uint32_t viewport_h,
                                     uint32_t id_cancel, uint32_t id_ok,
@@ -896,6 +957,7 @@ static inline slui_dialog_result_t slui_dialog_map_event_flags(const slui_event_
     return SLUI_DIALOG_RESULT_NONE;
 }
 
+/* The same for an ordinary dialog: Enter presses the main button. */
 static inline slui_dialog_result_t slui_dialog_map_event(const slui_event_t *ev,
                                                          uint32_t id_cancel,
                                                          uint32_t id_ok) {
@@ -920,6 +982,8 @@ static inline void slui_dialog_draw_discard(const slui_dialog_t *dlg,
     slui_rect_theme(x + 24u, dlg->btn_y + 44u + 6u, w > 48u ? w - 48u : w, 2u, SLUI_COLOR_DANGER);
 }
 
+/* The events of the dialog of work not saved: Cancel, Save (also Enter)
+ * or Don't save (SLUI_DIALOG_RESULT_DISCARD); Esc cancels. */
 static inline slui_dialog_result_t slui_dialog_map_event_discard(const slui_event_t *ev,
                                                                  uint32_t id_cancel, uint32_t id_ok,
                                                                  uint32_t id_discard) {
@@ -957,6 +1021,10 @@ typedef enum {
     SLUI_COLOR_PICKER_CONFIRM = 3,
 } slui_color_picker_result_t;
 
+/* The colour picker: a dialog with a spectrum (saturation and value), a
+ * hue slider, the colour's preview and, if asked, an alpha slider; Cancel
+ * and OK. Hue h is 0..359, s, v and a 0..255. hsv_to_rgb and rgb_to_hsv
+ * turn one into the other. */
 static inline void slui_color_picker_hsv_to_rgb(uint32_t h, uint32_t s, uint32_t v,
                                                 uint8_t *r, uint8_t *g, uint8_t *b) {
     uint32_t hi = 0u, f = 0u, p = 0u, q = 0u, t = 0u;
@@ -983,6 +1051,7 @@ static inline void slui_color_picker_hsv_to_rgb(uint32_t h, uint32_t s, uint32_t
     }
 }
 
+/* r, g, b as hue (0..359), saturation and value (0..255). */
 static inline void slui_color_picker_rgb_to_hsv(uint8_t r, uint8_t g, uint8_t b,
                                                 uint32_t *h, uint32_t *s, uint32_t *v) {
     uint8_t maxc = r;
@@ -1022,6 +1091,8 @@ static inline void slui_color_picker_rgb_to_hsv(uint8_t r, uint8_t g, uint8_t b,
     *h %= 360u;
 }
 
+/* Places the picker (320 x 298) in the middle of a viewport_w x viewport_h
+ * window: once when it opens and when the window changes size. */
 static inline void slui_color_picker_prepare(slui_color_picker_t *p,
                                              uint32_t viewport_w, uint32_t viewport_h) {
     if (!p) return;
@@ -1048,6 +1119,9 @@ static inline void slui_color_picker_prepare(slui_color_picker_t *p,
     p->cancel_x = p->x + 164u;
 }
 
+/* The picker at h, s, v (and a when show_alpha), with its title; drawn every
+ * frame while it is open, after the window's controls, with an id for each
+ * of its controls. */
 static inline void slui_color_picker_draw(const slui_color_picker_t *p,
                                           uint32_t viewport_w, uint32_t viewport_h,
                                           uint32_t id_slider_h, uint32_t id_slider_s, uint32_t id_slider_v, uint32_t id_slider_a,
@@ -1099,6 +1173,9 @@ static inline void slui_color_picker_draw(const slui_color_picker_t *p,
     slui_button(id_cancel, p->cancel_x, p->btn_y, 70u, 24u, "Annulla");
 }
 
+/* The picker's events, given to it first while it is open: a slider or the
+ * spectrum moved writes h, s, v (a) and says CHANGED; Cancel or Esc say
+ * CANCEL, OK or Enter CONFIRM; anything else NONE. */
 static inline slui_color_picker_result_t slui_color_picker_handle_event(const slui_event_t *ev,
                                                                         uint32_t id_slider_h,
                                                                         uint32_t id_slider_s,
@@ -1143,6 +1220,12 @@ typedef struct {
     uint32_t cursor_y;
 } slui_scroll_view_t;
 
+// A scrolled list made easy: slui_scroll_view_begin draws the bar at the
+// right of x, y, w, h for content_h pixels (offset kept in range) and clips
+// to the rest; slui_scroll_view_next gives the box of each row (item_h high,
+// spacing after it), 1 when it shows (draw it) and 0 when it is scrolled
+// out; slui_scroll_view_end ends the clip. The bar's SLUI_EVENT_SCROLL_V
+// gives the new offset.
 static inline void slui_scroll_view_begin(slui_scroll_view_t *view,
                                           uint32_t scrollbar_id,
                                           uint32_t x, uint32_t y, uint32_t w, uint32_t h,
@@ -1169,6 +1252,7 @@ static inline void slui_scroll_view_begin(slui_scroll_view_t *view,
     view->cursor_y = 0u;
 }
 
+// The box of the next row of the scroll view: 1 when it shows.
 static inline int slui_scroll_view_next(slui_scroll_view_t *view,
                                         uint32_t item_h, uint32_t spacing,
                                         uint32_t *out_x, uint32_t *out_y,
@@ -1202,11 +1286,13 @@ static inline int slui_scroll_view_next(slui_scroll_view_t *view,
     return visible;
 }
 
+// The end of the scroll view's rows (its clip).
 static inline void slui_scroll_view_end(const slui_scroll_view_t *view) {
     (void)view;
     slui_clip_pop();
 }
 
+// A PNG of the file system at path, scaled into x, y, w, h.
 void slui_image_file(uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                      const char *path);
 
@@ -1229,11 +1315,13 @@ void slui_pixels_damage(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 // asked again: an arrow, a hand (a link), an I-beam (text), or none (SLUI
 // SDK 1.0.15: an app that draws its own, a game).
 typedef enum { SLUI_CURSOR_ARROW = 0, SLUI_CURSOR_HAND = 1, SLUI_CURSOR_TEXT = 2, SLUI_CURSOR_NONE = 3 } slui_cursor_t;
+// The pointer over the pixels from now on.
 void slui_pixels_cursor(slui_cursor_t cursor);
 
 // The system clipboard (SLUI SDK 1.0.9), the one of Caps and of the text
-// fields: copy text into it (at most 64 KiB), or ask for what it holds,
-// which comes as SLUI_EVENT_CLIPBOARD.
+// fields: copy text into it (slui_clipboard_copy, at most 64 KiB), or ask
+// for what it holds (slui_clipboard_request), which comes as
+// SLUI_EVENT_CLIPBOARD.
 void slui_clipboard_copy(const char *text, size_t len);
 void slui_clipboard_request(void);
 // The clipboard manager opens (as when Caps is held); the item chosen there
@@ -1255,6 +1343,8 @@ void slui_gamepad_listen(int on);
 // Starlight reads it again.
 void slui_gesture_record(int on);
 void slui_gestures_changed(void);
+// The controller's rumble (see slui_gamepad_listen): low and high are the
+// two motors' strength (0..65535).
 void slui_gamepad_rumble(uint32_t slot, uint16_t low, uint16_t high,
                          uint16_t left_trigger, uint16_t right_trigger, uint32_t duration_ms);
 // The record of a SLUI_EVENT_GAMEPAD (NULL for any other event): valid until
@@ -1297,7 +1387,8 @@ typedef struct {
 // Ask for the list, with thumbnails that fit thumb_w x thumb_h (at most
 // PEOS_CAPLIST_THUMB_MAX): SLUI_EVENT_CAPTURE_LIST says it came.
 void slui_capture_list(uint32_t thumb_w, uint32_t thumb_h);
-// The list's sources (0 until one came), and source i of it: 1, or 0.
+// The list's sources (0 until one came), and source i of it
+// (slui_capture_list_get): 1, or 0.
 uint32_t slui_capture_list_count(void);
 int slui_capture_list_get(uint32_t i, slui_capture_source_t *out);
 
@@ -1326,8 +1417,11 @@ typedef struct {
     uint32_t missed;
     uint64_t time_ns;   // when Starlight copied it
 } slui_capture_frame_t;
+// The newest frame, as said above: 1 with *out filled, 0 when there is none.
 int slui_capture_frame(slui_capture_frame_t *out);
 
+// The next event Starlight sent, without waiting: 1 with *out filled, 0
+// when there is none now.
 int slui_poll_event(slui_event_t *out);
 
 // Waiting for something to do (SLUI SDK 1.0.18; docs/system-apps-ux-plan.md
@@ -1364,12 +1458,20 @@ const char *slui_app_bundle(void);
 // few for this app, in /starlight/config/recent/<bundle>.cfg (newest
 // first), which the picker shows as Recent (SLUI SDK 1.0.24).
 void slui_recent_dir(const char *dir);
+// Versions: the SLUI SDK the app was built with (SLUI_SDK_VERSION_U32), the
+// protocol it speaks (slui_protocol_version), the protocol of the Starlight
+// it runs in (slui_host_protocol_version: 0 until it answered) and that
+// Starlight's capabilities (slui_host_capabilities: its HELLO's).
 uint32_t slui_sdk_version_u32(void);
 uint32_t slui_protocol_version(void);
 uint32_t slui_host_protocol_version(void);
 uint32_t slui_host_capabilities(void);
 // The body's size from the last SLUI_EVENT_RESIZE: 0 until the first one.
 void slui_viewport(uint32_t *w, uint32_t *h);
+// What Starlight last said it could not do ("" if nothing). Settings's
+// calls: slui_reload_display (Starlight reads the display's settings again),
+// slui_reload_theme (the theme's). slui_open_app_bundle opens the app of
+// bundle_path, started if it is not.
 const char *slui_last_host_error(void);
 void slui_reload_display(void);
 void slui_reload_theme(void);
@@ -1409,6 +1511,10 @@ void slui_drag_files(const char *const *paths, uint32_t count);
 // is enough (0, 0: none). Files let go on the app's own window come back to
 // it as SLUI_EVENT_DROP_FILE (a folder of its own).
 void slui_drag_rows(uint32_t first_id, uint32_t count);
+// The theme in the app's window: slui_set_accent gives it its own accent
+// (and _a with alpha), slui_theme_reset_override goes back to the user's;
+// slui_theme_query gives a colour of the theme as the window shows it
+// (slui_theme_query_a with its alpha; 1, or 0 for a token that is not one).
 void slui_set_accent(uint8_t r, uint8_t g, uint8_t b);
 void slui_set_accent_a(uint8_t r, uint8_t g, uint8_t b, uint8_t a);
 void slui_theme_reset_override(void);
