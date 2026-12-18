@@ -30,6 +30,8 @@ enum {
     PEOS_DISK_HAS_PARTITIONS = 1u << 3,  // a whole disk with partitions
     PEOS_DISK_SYSTEM = 1u << 4,          // the disk of the root, or one of its partitions
     PEOS_DISK_BOOT = 1u << 5,            // the EFI partition this system started from
+    PEOS_DISK_READ_ONLY = 1u << 6,       // nothing on it can be changed: the disk cannot be written,
+                                         // or PeOS only reads its filesystem (apfs, ntfs) (1.0.0)
 };
 
 /* A partition's type, from its GPT type GUID or MBR type byte (release
@@ -111,6 +113,27 @@ int64_t peos_disk_format(const char *dev, size_t len, const char *fs, const char
 /* A partition grown into the free space right after it, and its filesystem
  * with it (XFS; FAT32 and exFAT: refused for now). 0 or -1. */
 int64_t peos_disk_part_grow(const char *part, size_t len);
+/* What a whole disk's GPT is (1.0.0, phase 12), from
+ * peos_disk_table_check. The table has two copies, at the start of the
+ * disk (the primary, what firmware boots from) and at its end (the
+ * backup). */
+enum {
+    PEOS_GPT_NONE = 0,            /* no GPT (an MBR, a filesystem, nothing) */
+    PEOS_GPT_OK = 1,              /* both copies whole and the same */
+    PEOS_GPT_PRIMARY_BROKEN = 2,  /* the start's copy broken, the backup whole */
+    PEOS_GPT_BACKUP_BROKEN = 3,   /* the backup broken, the start's whole */
+    PEOS_GPT_DIFFER = 4,          /* both whole, saying different things */
+    PEOS_GPT_LOST = 5,            /* neither copy whole: only a new table */
+};
+/* The state of a whole disk's table: PEOS_GPT_*, or -1. Both need
+ * "disks.admin". */
+int64_t peos_disk_table_check(const char *disk, size_t len);
+/* The table made whole from its healthy copy (PEOS_GPT_PRIMARY_BROKEN,
+ * _BACKUP_BROKEN, _DIFFER: the start's copy kept); its partitions and
+ * their files stay as they are. Refused with nothing healthy, on the
+ * system's disk, and (when the start's copy is rewritten) while something
+ * on the disk is mounted. 0 or -1. */
+int64_t peos_disk_table_repair(const char *disk, size_t len);
 /* Why the last of these calls failed (in this process: one buffer), for
  * the UI (English, one line); its length, 0 if none. */
 int64_t peos_disk_error(char *out, size_t cap);
@@ -123,6 +146,8 @@ enum {
     PEOS_DISK_OP_PART_DELETE = 3,
     PEOS_DISK_OP_FORMAT = 4,
     PEOS_DISK_OP_PART_GROW = 5,
+    PEOS_DISK_OP_TABLE_CHECK = 6,     /* returns PEOS_GPT_* */
+    PEOS_DISK_OP_TABLE_REPAIR = 7,
 };
 typedef struct {
     uint32_t op;            /* PEOS_DISK_OP_* */
