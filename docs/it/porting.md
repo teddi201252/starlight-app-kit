@@ -26,6 +26,10 @@ arm64 (su Windows, WSL). Dentro:
   eccezioni e la libreria standard), binutils, `x86_64-peos-pkg-config`;
   usano il sysroot dello SDK ovunque sia la cartella;
 - `sysroot/usr`: header e librerie;
+- `bin/x86_64-peos-atlas`: Atlas, il gestore dei pacchetti di PeOS, lo
+  stesso che c'è dentro PeOS: `x86_64-peos-atlas install zlib` mette una
+  libreria di packages.peoverse.com in `sysroot/packages`, dove guardano
+  anche `x86_64-peos-pkg-config` e il file di CMake;
 - `cmake/peos-toolchain.cmake`, `meson/x86_64-peos.ini`;
 - `examples/`: SDL3 con OpenAL, OpenGL, C++ con OpenSSL;
 - `SOURCE` (versioni e checksum), `THIRD_PARTY.md` e `licenses/`.

@@ -25,6 +25,10 @@ It downloads `peos-ports-sdk-<version>-<host>.tar.xz` from peoverse.com
   exceptions and the standard library), binutils, `x86_64-peos-pkg-config`;
   they use the SDK's sysroot wherever the folder is;
 - `sysroot/usr`: headers and libraries;
+- `bin/x86_64-peos-atlas`: Atlas, PeOS's package manager, the same as
+  inside PeOS: `x86_64-peos-atlas install zlib` puts a library from
+  packages.peoverse.com in `sysroot/packages`, where
+  `x86_64-peos-pkg-config` and the CMake file look too;
 - `cmake/peos-toolchain.cmake`, `meson/x86_64-peos.ini`;
 - `examples/`: SDL3 with OpenAL, OpenGL, C++ with OpenSSL;
 - `SOURCE` (versions and checksums), `THIRD_PARTY.md` and `licenses/`.

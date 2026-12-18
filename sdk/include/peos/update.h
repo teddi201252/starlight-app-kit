@@ -162,8 +162,10 @@ size_t update_limine_with_previous(const char *conf, size_t len, char *out, size
 /* limine.conf with a module for each firmware file of paths[0..n) ("fw/a.bin")
  * it does not load yet, in every entry (after its kernel's line): Limine
  * hands the kernel only what is listed (release 1.0.0: the AX210's files
- * reached installed systems by an update). The new text in out
- * (NUL-ended); its length, 0 if nothing to add. */
+ * reached installed systems by an update). A "boot():/modules/<name>"
+ * line for a file of the same name goes (tools/peos_esp_windows.ps1
+ * -Module put one there: loaded twice). The new text in out (NUL-ended);
+ * its length, 0 if nothing to change. */
 size_t update_limine_with_modules(const char *conf, size_t len, const char *const *paths, size_t n, char *out,
                                   size_t cap);
 
