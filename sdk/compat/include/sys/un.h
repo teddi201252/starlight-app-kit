@@ -1,8 +1,8 @@
 /* libpeos-compat: the address of a local socket, for code that names one
- * (GCC's SARIF output to a socket). PeOS has no local sockets: socket()
- * with AF_UNIX fails (EAFNOSUPPORT). AF_UNIX is defined here only, not in
- * <sys/socket.h>: its absence there tells ports (OpenSSL) not to look for
- * local sockets. */
+ * (GCC's SARIF output to a socket). PeOS has no named local sockets:
+ * socket() with AF_UNIX fails (EAFNOSUPPORT). AF_UNIX is in <sys/socket.h>
+ * since 1.0.0 phase 13 (GLib's GIO); socketpair over PeOS's channels is
+ * docs/webkit-port-plan.md, phase 1. */
 #pragma once
 #include <sys/socket.h>
 

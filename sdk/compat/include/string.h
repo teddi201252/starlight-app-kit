@@ -17,6 +17,7 @@ int strerror_r(int error, char *buf, size_t n);
 char *strtok_r(char *s, const char *delim, char **save);
 char *strsignal(int sig);
 void *memrchr(const void *s, int c, size_t n);
+void *memmem(const void *hay, size_t hay_len, const void *needle, size_t needle_len);
 #ifdef __cplusplus
 }
 #endif

@@ -37,6 +37,7 @@ size_t wcstombs(char *dst, const wchar_t *src, size_t n);
 char *realpath(const char *path, char *resolved);
 int mkstemp(char *tmpl);
 int mkstemps(char *tmpl, int suffix_len);
+int mkostemp(char *tmpl, int flags);
 char *mktemp(char *tmpl);
 char *mkdtemp(char *tmpl);
 int setenv(const char *name, const char *value, int overwrite);

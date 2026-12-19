@@ -167,6 +167,14 @@ int64_t peos_proc_memory(uint64_t pid);
 /* The CPU time (ns) a thread of this process has run (tid from
  * peos_thread_spawn; 0: the calling thread), or -1 (no such thread here). */
 int64_t peos_thread_cpu_ns(uint64_t tid);
+/* Another thread of this process (tid from peos_thread_spawn) stopped where
+ * its registers are saved, waiting until it is; suspensions add up, and it
+ * goes on when each is undone. Its user registers while it is stopped
+ * (peos/proc_abi.h). 0 or -1 (not another thread of this process, or not
+ * suspended). JavaScriptCore's garbage collector. */
+int64_t peos_thread_suspend(uint64_t tid);
+int64_t peos_thread_resume(uint64_t tid);
+int64_t peos_thread_regs(uint64_t tid, peos_thread_regs_t *out);
 // The kernel watchdog (SYS_WATCHDOG, needs PEOS_CAP_DEBUG): a CPU stuck for
 // 5 s says where on the screen. Off by default. 1 on, 0 off, or -1.
 #define PEOS_WATCHDOG_STATUS 0
@@ -367,8 +375,11 @@ int64_t peos_shm_allow(uint64_t id, uint64_t pid);
  * multiple of 4096) at addr: the address, or -1. PEOS_MAP_FIXED: exactly at
  * addr, over a reservation, anonymous memory or other views (gone); 0: addr
  * is a wish. prot 0 (no access until peos_mprotect), PEOS_PROT_READ or
- * READ|WRITE (a descriptor with PEOS_FD_WR), never EXEC. The same object may be seen at many places; its
- * pages come at the first touch. peos_munmap ends it. */
+ * READ|WRITE (a descriptor with PEOS_FD_WR), or READ|EXEC for a program
+ * with "jit" (a JIT runs its code from such a view and writes it through a
+ * READ|WRITE one: never both on one page; an executable view never becomes
+ * writable). The same object may be seen at many places; its pages come at
+ * the first touch. peos_munmap ends it. */
 uint64_t peos_shm_view(int64_t fd, uint64_t off, uint64_t addr, uint64_t len, uint64_t prot, uint64_t flags);
 /* The object becomes len bytes (0 too: up to 1 GiB) while nothing maps or
  * views it; new pages come at the first touch ("shm", PEOS_FD_WR). 0/-1. */

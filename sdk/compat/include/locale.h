@@ -16,11 +16,26 @@ struct lconv {
 #define LC_MONETARY 4
 #define LC_MESSAGES 5
 #define LC_ALL 6
+/* Locales of a thread (1.0.0 phase 13: Fontconfig): there is only "C",
+ * so every locale_t is C's and uselocale changes nothing. */
+#define LC_CTYPE_MASK (1 << LC_CTYPE)
+#define LC_NUMERIC_MASK (1 << LC_NUMERIC)
+#define LC_TIME_MASK (1 << LC_TIME)
+#define LC_COLLATE_MASK (1 << LC_COLLATE)
+#define LC_MONETARY_MASK (1 << LC_MONETARY)
+#define LC_MESSAGES_MASK (1 << LC_MESSAGES)
+#define LC_ALL_MASK 0x3f
+typedef struct __peos_locale *locale_t;
+#define LC_GLOBAL_LOCALE ((locale_t)-1)
 #ifdef __cplusplus
 extern "C" {
 #endif
 char *setlocale(int category, const char *locale);
 struct lconv *localeconv(void);
+locale_t newlocale(int mask, const char *locale, locale_t base);
+locale_t uselocale(locale_t loc);
+locale_t duplocale(locale_t loc);
+void freelocale(locale_t loc);
 #ifdef __cplusplus
 }
 #endif

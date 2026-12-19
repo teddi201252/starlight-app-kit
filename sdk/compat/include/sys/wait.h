@@ -3,6 +3,7 @@
  * peos_wait); a group is ECHILD. A child always "exits": PeOS has no
  * signals. */
 #pragma once
+#include <signal.h>
 #include <sys/types.h>
 
 #define WNOHANG 1
@@ -17,11 +18,20 @@
 #define WCOREDUMP(s) ((s) & 0x80)
 #define WIFCONTINUED(s) ((s) == 0xffff)
 
+/* waitid (1.0.0 phase 13, GLib's child watch): P_PID, P_ALL, or P_PIDFD
+ * with a descriptor of pidfd_open (<sys/pidfd.h>); WEXITED, with WNOHANG. */
+typedef enum { P_ALL = 0, P_PID = 1, P_PGID = 2, P_PIDFD = 3 } idtype_t;
+#define WSTOPPED 2
+#define WEXITED 4
+#define WCONTINUED 8
+#define WNOWAIT 0x1000000
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 pid_t waitpid(pid_t pid, int *status, int options);
 pid_t wait(int *status);
+int waitid(idtype_t idtype, int id, siginfo_t *info, int options);
 #ifdef __cplusplus
 }
 #endif

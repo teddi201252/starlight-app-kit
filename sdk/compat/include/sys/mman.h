@@ -25,6 +25,9 @@
 #define MADV_SEQUENTIAL 2
 #define MADV_WILLNEED 3
 #define MADV_DONTNEED 4
+/* MADV_DONTNEED and MADV_FREE give the pages back (peos_mrelease): the next
+ * touch finds zeroed ones (1.0.0 phase 13: WebKit's libpas). */
+#define MADV_FREE 8
 
 #ifdef __cplusplus
 extern "C" {
@@ -44,8 +47,16 @@ int munlock(const void *addr, size_t len);
 /* Names live in this program only (PeOS's shared memory has none): enough
  * for a program that names an object, unlinks it and keeps the descriptor.
  * The object is 0 bytes until ftruncate. Needs the "shm" capability. */
+/* Which pages are there: every one of a mapping (PeOS does not say). */
+int mincore(void *addr, size_t len, unsigned char *vec);
 int shm_open(const char *name, int oflag, mode_t mode);
 int shm_unlink(const char *name);
+/* Shared memory without a name (1.0.0 phase 13: memory WebKit's processes
+ * pass to each other over a local socket): 0 bytes until ftruncate, the
+ * name not kept. Sealing is not there: MFD_ALLOW_SEALING is refused. */
+#define MFD_CLOEXEC 0x1u
+#define MFD_ALLOW_SEALING 0x2u
+int memfd_create(const char *name, unsigned int flags);
 #ifdef __cplusplus
 }
 #endif

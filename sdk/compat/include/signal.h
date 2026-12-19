@@ -27,13 +27,23 @@ typedef unsigned long sigset_t;
 #define SIGUSR2 12
 #define NSIG 32
 /* The fault's details, for code that declares a handler of the sa_sigaction
- * kind: nothing fills it on PeOS yet (no signals arrive). */
+ * kind: nothing fills it on PeOS yet (no signals arrive). waitid fills
+ * si_pid, si_code (CLD_*) and si_status for a child that ended. */
 typedef struct {
     int si_signo;
     int si_errno;
     int si_code;
     void *si_addr;
+    int si_pid;
+    unsigned si_uid;
+    int si_status;
 } siginfo_t;
+#define CLD_EXITED 1
+#define CLD_KILLED 2
+#define CLD_DUMPED 3
+#define CLD_TRAPPED 4
+#define CLD_STOPPED 5
+#define CLD_CONTINUED 6
 /* sigaction (gnu_make.c): the handler is signal()'s, the flags and mask
  * kept. A handler runs when the program raises the signal itself, and
  * SIGCHLD's when a child of posix_spawn ends during pselect: no other

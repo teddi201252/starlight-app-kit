@@ -2,8 +2,10 @@
  * docs/rift-ascend-port-plan.md, phase A), over netd (peos/net.h): IPv4
  * only, UDP and outgoing TCP. A socket is a descriptor of its own; netd's
  * connection behind it is opened when the socket gets an address. No
- * listen/accept (netd has no TCP server side): EOPNOTSUPP. No AF_UNIX:
- * its absence tells ports (OpenSSL) not to look for local sockets. */
+ * listen/accept (netd has no TCP server side): EOPNOTSUPP. AF_UNIX and the
+ * control messages (SCM_RIGHTS) are named for the ports that read them
+ * (GLib's GIO, 1.0.0 phase 13); socketpair over PeOS's channels is
+ * docs/webkit-port-plan.md, phase 1. */
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
@@ -40,15 +42,20 @@ struct linger {
 };
 
 #define AF_UNSPEC 0
+#define AF_UNIX 1
+#define AF_LOCAL AF_UNIX
 #define AF_INET 2
 #define AF_INET6 10
 #define PF_UNSPEC AF_UNSPEC
+#define PF_UNIX AF_UNIX
+#define PF_LOCAL AF_UNIX
 #define PF_INET AF_INET
 #define PF_INET6 AF_INET6
 
 #define SOCK_STREAM 1
 #define SOCK_DGRAM 2
 #define SOCK_RAW 3
+#define SOCK_SEQPACKET 5
 #define SOCK_NONBLOCK 04000
 #define SOCK_CLOEXEC 02000000
 
@@ -56,6 +63,8 @@ struct linger {
 #define SO_DEBUG 1
 #define SO_REUSEADDR 2
 #define SO_TYPE 3
+#define SO_DOMAIN 39
+#define SO_ACCEPTCONN 30
 #define SO_ERROR 4
 #define SO_DONTROUTE 5
 #define SO_BROADCAST 6
@@ -69,10 +78,32 @@ struct linger {
 
 #define MSG_OOB 0x1
 #define MSG_PEEK 0x2
+#define MSG_CTRUNC 0x8
 #define MSG_TRUNC 0x20
 #define MSG_DONTWAIT 0x40
 #define MSG_WAITALL 0x100
 #define MSG_NOSIGNAL 0x4000
+#define MSG_CMSG_CLOEXEC 0x40000000
+
+/* Control messages in msghdr.msg_control (descriptors passed: SCM_RIGHTS) */
+struct cmsghdr {
+    size_t cmsg_len;   /* the header and its data */
+    int cmsg_level;
+    int cmsg_type;
+};
+#define SCM_RIGHTS 1
+#define CMSG_ALIGN(n) (((n) + sizeof(size_t) - 1) & ~(sizeof(size_t) - 1))
+#define CMSG_SPACE(n) (CMSG_ALIGN(sizeof(struct cmsghdr)) + CMSG_ALIGN(n))
+#define CMSG_LEN(n) (CMSG_ALIGN(sizeof(struct cmsghdr)) + (n))
+#define CMSG_DATA(c) ((unsigned char *)(c) + CMSG_ALIGN(sizeof(struct cmsghdr)))
+#define CMSG_FIRSTHDR(m) \
+    ((m)->msg_controllen >= sizeof(struct cmsghdr) ? (struct cmsghdr *)(m)->msg_control : (struct cmsghdr *)0)
+#define CMSG_NXTHDR(m, c) \
+    ((c)->cmsg_len < sizeof(struct cmsghdr) || \
+     (size_t)((unsigned char *)(c) + CMSG_ALIGN((c)->cmsg_len) + sizeof(struct cmsghdr) - \
+              (unsigned char *)(m)->msg_control) > (m)->msg_controllen \
+         ? (struct cmsghdr *)0 \
+         : (struct cmsghdr *)((unsigned char *)(c) + CMSG_ALIGN((c)->cmsg_len)))
 
 #define SHUT_RD 0
 #define SHUT_WR 1

@@ -15,6 +15,18 @@
 #define PEOS_PROC_APP     (1u << 0)   /* started from an app bundle (*.app/app.bin) */
 #define PEOS_PROC_KILLING (1u << 1)   /* asked to end, not dead yet */
 
+/* SYS_THREAD_SUSPEND, SYS_THREAD_RESUME, SYS_THREAD_REGS (1.0.0 phase 13:
+ * JavaScriptCore's garbage collector looks at the registers of its other
+ * threads): another thread of the caller's own process stops where all its
+ * user registers are saved (at a syscall's end, or when it would go back to
+ * its code), its registers can be read, and it goes on when every
+ * suspension is undone. Suspensions add up. */
+typedef struct {
+    uint64_t rax, rbx, rcx, rdx, rsi, rdi, rbp, rsp;
+    uint64_t r8, r9, r10, r11, r12, r13, r14, r15;
+    uint64_t rip, rflags;
+} peos_thread_regs_t;
+
 typedef struct {
     uint32_t pid;
     uint32_t parent;

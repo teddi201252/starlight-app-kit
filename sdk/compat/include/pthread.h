@@ -10,7 +10,9 @@
 #include <time.h>
 
 typedef struct peos_pthread *pthread_t;
-typedef struct { uint32_t detached; size_t stacksize; } pthread_attr_t;
+/* stackaddr after the first 16 bytes: read only when bits of `detached` say
+ * it was written (libraries built before it have 16-byte attributes). */
+typedef struct { uint32_t detached; size_t stacksize; void *stackaddr; } pthread_attr_t;
 typedef struct {
     volatile uint32_t state;   /* 0 free, 1 held, 2 held with waiters */
     int kind;                  /* PTHREAD_MUTEX_NORMAL / RECURSIVE / ERRORCHECK */
@@ -83,6 +85,14 @@ int pthread_attr_setdetachstate(pthread_attr_t *a, int state);
 int pthread_attr_getdetachstate(const pthread_attr_t *a, int *state);
 int pthread_attr_setstacksize(pthread_attr_t *a, size_t size);
 int pthread_attr_getstacksize(const pthread_attr_t *a, size_t *size);
+/* A thread's stack (1.0.0 phase 13: WebKit's StackBounds): its lowest
+ * address and size; the first thread's is the window it may grow in. */
+int pthread_getattr_np(pthread_t t, pthread_attr_t *a);
+int pthread_attr_getstack(const pthread_attr_t *a, void **addr, size_t *size);
+/* The new thread runs on this memory (the caller's: not freed with it). */
+int pthread_attr_setstack(pthread_attr_t *a, void *addr, size_t size);
+/* The thread's id in PeOS (peos_thread_suspend and the others). */
+pid_t pthread_gettid_np(pthread_t t);
 /* Scheduling of a new thread: PeOS's user threads have no policies or
  * priorities. Taken (0), no effect; the getters say SCHED_OTHER, 0. */
 #define PTHREAD_INHERIT_SCHED 0
@@ -127,6 +137,7 @@ int pthread_barrier_init(pthread_barrier_t *b, const pthread_barrierattr_t *a, u
 int pthread_barrier_destroy(pthread_barrier_t *b);
 int pthread_barrier_wait(pthread_barrier_t *b);
 int pthread_setname_np(pthread_t t, const char *name);   /* kept nowhere: 0 */
+int pthread_getname_np(pthread_t t, char *buf, size_t len);   /* "": no name is kept */
 int pthread_getcpuclockid(pthread_t t, clockid_t *clock);  /* not measured: ENOENT */
 int pthread_spin_init(pthread_spinlock_t *l, int pshared);
 int pthread_spin_destroy(pthread_spinlock_t *l);

@@ -171,6 +171,9 @@ enum {
     PEOS_SYS_symlink = 165,          // rdi=target, rsi=target_len, rdx=path, rcx=path_len -> 0 or PEOS_FS_* (fs.write; peos/fs_abi.h)
     PEOS_SYS_readlink = 166,         // rdi=path, rsi=path_len, rdx=buf, rcx=cap -> the target's length (copies what fits) or PEOS_FS_* (fs.read)
     PEOS_SYS_pipe_ex = 171,          // rdi=out u64[2], rsi=PEOS_PIPE_* -> 0/-1: a pipe, maybe a terminal's (peos/event_abi.h)
+    PEOS_SYS_thread_suspend = 172,   // rdi=thread id -> 0/-1: another thread of this process stopped, its registers saved (peos/proc_abi.h)
+    PEOS_SYS_thread_resume = 173,    // rdi=thread id -> 0/-1: one suspension undone; it goes on when none is left
+    PEOS_SYS_thread_regs = 174,      // rdi=thread id, rsi=peos_thread_regs_t*, rdx=its size -> 0/-1: a suspended thread's user registers
     PEOS_SYS_ftruncate = 170,        // rdi=fd, rsi=size -> 0 or PEOS_FS_*: the open file made that long (fs.write; peos/fs_abi.h)
     PEOS_SYS_fd_info = 169,          // rdi=fd, rsi=peos_fd_info_t*, rdx=its size -> 0 or -1: the caller's own descriptor (peos/event_abi.h)
     PEOS_SYS_stat_ex = 167,          // rdi=path, rsi=path_len, rdx=peos_stat_t*, rcx=its size, r8=PEOS_STAT_NOFOLLOW or 0 -> 0 or PEOS_FS_* (fs.read)

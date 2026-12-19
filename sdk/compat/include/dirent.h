@@ -25,6 +25,7 @@ struct dirent *readdir(DIR *dir);
 int closedir(DIR *dir);
 void rewinddir(DIR *dir);
 int dirfd(DIR *dir);
+DIR *fdopendir(int fd);   /* not supported yet: NULL, ENOTSUP */
 #ifdef __cplusplus
 }
 #endif

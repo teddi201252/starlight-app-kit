@@ -67,6 +67,8 @@ extern "C" {
 #endif
 int stat(const char *path, struct stat *st);
 int lstat(const char *path, struct stat *st);
+/* Relative to AT_FDCWD or an absolute path only (as openat). */
+int fstatat(int dirfd, const char *path, struct stat *st, int flags);
 int fstat(int fd, struct stat *st);
 int chmod(const char *path, mode_t mode);
 int fchmod(int fd, mode_t mode);
