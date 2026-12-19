@@ -19,6 +19,11 @@
  * 1: release 1.0.0. */
 #define PEOS_AUDIO_ABI 1u
 
+/* peos/webview.h: the web view's protocol (an app and webview, WebKit's
+ * UIProcess). 1: release 1.0.0 (docs/webkit-port-plan.md, phase 5). The
+ * app and webview say theirs in PEOS_WV_HELLO and PEOS_WV_READY. */
+#define PEOS_WEBVIEW_ABI 1u
+
 /* What peos_gpu_open and peos_audio_open return when the app's version is
  * not the kernel's (not -1: the device may well be there). */
 #define PEOS_E_ABI_MISMATCH (-2)

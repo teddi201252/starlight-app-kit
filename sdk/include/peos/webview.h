@@ -1,0 +1,148 @@
+#pragma once
+/* PeOS's web view (docs/webkit-port-plan.md, phase 5): web pages for a
+ * native app. The app (Pegasus, or any app that shows a page) owns its
+ * Starlight window; the pages are drawn by another process, webview
+ * (/system/webkit/webview: WebKit's UIProcess, a port), which it starts and
+ * speaks with on a channel. The app shows the pages' pixels in its window
+ * and forwards to the page shown the window's events that fall on it.
+ *
+ * One webview serves the app's pages (its tabs), each a number the app
+ * chooses (1, 2, ...). For each page webview makes a shared memory of its
+ * size (PEOS_WV_SURFACE, the descriptor attached), draws the page in it and
+ * says what changed (PEOS_WV_DAMAGE); the app copies those parts into its
+ * window's pixels. What happens on the page (its address, title, loading,
+ * the pointer's shape, a copy, a download...) comes as messages too.
+ *
+ * libpeos's client (peos_webview_*) starts webview, sends the messages and
+ * maps the pages' memory; an app waits on peos_webview_fd beside
+ * Starlight's events and reads with peos_webview_next. */
+#include <stddef.h>
+#include <stdint.h>
+
+#include "peos/abi_versions.h"
+#include "peos/event_abi.h"
+#include "peos/starlight_ui.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The program, and the descriptor its channel is (an environment variable
+ * says which: PEOS_WEBVIEW_FD). */
+#define PEOS_WEBVIEW_PROGRAM "/system/webkit/webview"
+#define PEOS_WEBVIEW_FD_ENV  "PEOS_WEBVIEW_FD"
+
+/* A message: what, for which page, six numbers, then a text (an address,
+ * a title, the clipboard's) of text_len bytes, not NUL-terminated. */
+#define PEOS_WV_TEXT_MAX (PEOS_CHANNEL_MSG_MAX - 40u)
+typedef struct {
+    uint32_t type;      /* PEOS_WV_* */
+    uint32_t view;      /* the page: the app's number for it; 0 none */
+    int32_t v[6];
+    uint32_t text_len;
+    uint32_t reserved;  /* 0 */
+} peos_webview_msg_t;
+
+/* ---- the app to webview ---- */
+#define PEOS_WV_HELLO       1u   /* v0: PEOS_WEBVIEW_ABI */
+#define PEOS_WV_NEW         2u   /* a page: v0 x v1 its size */
+#define PEOS_WV_CLOSE       3u   /* the page is gone */
+#define PEOS_WV_INPUT       4u   /* the page shown: the keys and the pointer go to it */
+#define PEOS_WV_RESIZE      5u   /* the page's size: v0 x v1 */
+#define PEOS_WV_LOAD        6u   /* text: the address to open */
+#define PEOS_WV_NAV         7u   /* v0: PEOS_WV_NAV_* */
+#define PEOS_WV_EVENT       8u   /* a window's event for the page: v0 its type
+                                    (SLUI_EVENT_*), v1 id, v2 value, v3 value2
+                                    (the pointer: the page's coordinates),
+                                    v4 keycode | mods << 16, v5 wheel; text */
+#define PEOS_WV_FIND        9u   /* text: what to find; v0 PEOS_WV_FIND_* */
+#define PEOS_WV_ZOOM       10u   /* v0: the zoom in percent (100: none) */
+#define PEOS_WV_PDF        11u   /* text: the file to save the page in as PDF */
+#define PEOS_WV_PERMISSION 12u   /* v0 the request (PEOS_WV_ASK), v1 1 allowed, 0 refused */
+#define PEOS_WV_SET        13u   /* v0 PEOS_WV_SET_*, text the value */
+#define PEOS_WV_FORGET     14u   /* the sites' data (cookies, storage, cache): text an origin, "" all */
+
+#define PEOS_WV_NAV_BACK    1
+#define PEOS_WV_NAV_FORWARD 2
+#define PEOS_WV_NAV_RELOAD  3
+#define PEOS_WV_NAV_STOP    4
+
+#define PEOS_WV_FIND_NEXT     0x1
+#define PEOS_WV_FIND_PREVIOUS 0x2
+#define PEOS_WV_FIND_CASE     0x4
+#define PEOS_WV_FIND_CLOSE    0x8
+
+#define PEOS_WV_SET_USER_AGENT 1   /* the page's user agent ("": WebKit's) */
+
+/* ---- webview to the app ---- */
+#define PEOS_WV_READY     101u   /* v0: webview's PEOS_WEBVIEW_ABI */
+#define PEOS_WV_SURFACE   102u   /* the page's memory (attached): v0 x v1, v2 bytes a row */
+#define PEOS_WV_DAMAGE    103u   /* the page drawn there: v0, v1, v2 x v3 */
+#define PEOS_WV_URI       104u   /* text: the page's address */
+#define PEOS_WV_TITLE     105u   /* text: its title */
+#define PEOS_WV_STATE     106u   /* v0 PEOS_WV_STATE_*, v1 loaded 0..1000 */
+#define PEOS_WV_CURSOR    107u   /* v0: the pointer's shape (slui_cursor_t) */
+#define PEOS_WV_COPY      108u   /* text: copied, for the clipboard */
+#define PEOS_WV_PASTE     109u   /* a paste: the clipboard's text is wanted
+                                    (PEOS_WV_EVENT SLUI_EVENT_CLIPBOARD) */
+#define PEOS_WV_OPEN      110u   /* text: an address the page opens in a new one */
+#define PEOS_WV_ASK       111u   /* a permission: v0 the request, v1 PEOS_WV_ASK_*, text the site */
+#define PEOS_WV_DOWNLOAD  112u   /* v0 the download, v1 PEOS_WV_DL_*, v2 KiB received,
+                                    v3 KiB in all (0: not known); text: its file */
+#define PEOS_WV_FOUND     113u   /* v0: the matches of PEOS_WV_FIND */
+#define PEOS_WV_PDF_DONE  114u   /* v0: 1 saved */
+#define PEOS_WV_GONE      115u   /* the page's process ended: v0 why */
+#define PEOS_WV_FAILED    116u   /* text: why the page did not load */
+#define PEOS_WV_LINK      117u   /* text: the link under the pointer ("" none) */
+#define PEOS_WV_NOTIFY    118u   /* a site's notification: text "origin\ntitle\nbody" */
+
+#define PEOS_WV_STATE_LOADING     0x1
+#define PEOS_WV_STATE_CAN_BACK    0x2
+#define PEOS_WV_STATE_CAN_FORWARD 0x4
+#define PEOS_WV_STATE_SECURE      0x8
+
+#define PEOS_WV_ASK_NOTIFICATIONS 1
+#define PEOS_WV_ASK_MICROPHONE    2
+#define PEOS_WV_ASK_CAMERA        3
+#define PEOS_WV_ASK_LOCATION      4
+
+#define PEOS_WV_DL_STARTED  1
+#define PEOS_WV_DL_PROGRESS 2
+#define PEOS_WV_DL_DONE     3
+#define PEOS_WV_DL_FAILED   4
+
+/* ---- the client (libpeos) ---- */
+typedef struct peos_webview peos_webview_t;
+
+/* webview started, the hello said: NULL when it cannot be (no program, no
+ * capability: the app needs "process", and the pages' processes "jit",
+ * "shm" and "network", which webview gets from the app). data_dir: where
+ * the pages' data go (cookies, storage, cache: the app's own folder, which
+ * its paths allow), NULL: /tmp/webview. */
+peos_webview_t *peos_webview_open(const char *data_dir);
+void peos_webview_free(peos_webview_t *wv);
+/* To wait on (PEOS_WAIT_READ) beside Starlight's events. */
+int64_t peos_webview_fd(const peos_webview_t *wv);
+/* The next message, without waiting: 1 with *out (and text, NUL-terminated,
+ * at most cap bytes with the NUL), 0 none now, -1 webview is gone. A page's
+ * memory (PEOS_WV_SURFACE) is mapped before it is told. */
+int peos_webview_next(peos_webview_t *wv, peos_webview_msg_t *out, char *text, size_t cap);
+/* A page's pixels (ARGB8888 as SLUI's, *stride bytes a row), NULL until
+ * webview made them. */
+const uint32_t *peos_webview_pixels(peos_webview_t *wv, uint32_t view, uint32_t *w, uint32_t *h, uint32_t *stride);
+
+/* The messages to webview: 0 sent, -1 not (webview gone). */
+int peos_webview_send(peos_webview_t *wv, uint32_t type, uint32_t view, const int32_t v[6], const char *text, size_t len);
+int peos_webview_new(peos_webview_t *wv, uint32_t view, uint32_t w, uint32_t h);
+int peos_webview_close(peos_webview_t *wv, uint32_t view);
+int peos_webview_input(peos_webview_t *wv, uint32_t view);
+int peos_webview_resize(peos_webview_t *wv, uint32_t view, uint32_t w, uint32_t h);
+int peos_webview_load(peos_webview_t *wv, uint32_t view, const char *uri);
+int peos_webview_nav(peos_webview_t *wv, uint32_t view, int op);
+/* A window's event for the page; a pointer's place made the page's: x, y
+ * are where the page starts in the window's body. */
+int peos_webview_event(peos_webview_t *wv, uint32_t view, const slui_event_t *ev, int32_t x, int32_t y);
+
+#ifdef __cplusplus
+}
+#endif
