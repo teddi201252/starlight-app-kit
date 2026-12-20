@@ -8,10 +8,15 @@ extern "C" {
  *               color.<key>=r,g,b,a (the keys of theme.cfg), font=<a name,
  *               not a path>, animations=0|1, animation_speed=10..100,
  *               cursor_theme=soft|image, background=<file>, cursor=<file>
+ *               skin=yes (the theme has its own skin: skin/skin.cfg)
  *   <the files theme.ini names> (the background, the cursor image)
+ *   skin/<file>  the skin's recipe, skin/skin.cfg, and the files it names
+ *               (.png .svg .ttf .otf .txt), one level only
+ *               (docs/skin-colors-plan.md, phase 7)
  * A .petheme comes from outside: only theme.ini and the files it names are
- * read; names are plain (no folders, no ".."), theme.ini at most 16 KiB, a
- * file at most 16 MiB, values checked. Plain C, no system calls: the host
+ * read; names are plain (no folders but skin/, no ".."), theme.ini at most
+ * 16 KiB, a file at most 16 MiB, the skin at most PETHEME_SKIN_FILES_MAX
+ * files and PETHEME_SKIN_TOTAL_MAX bytes, values checked. Plain C, no system calls: the host
  * test builds it (tests/host/test_petheme.c). */
 
 #include <stddef.h>
@@ -22,11 +27,22 @@ extern "C" {
 #define PETHEME_FILE_MAX (16u * 1024u * 1024u)
 #define PETHEME_NAME_MAX 48u
 #define PETHEME_FILE_NAME_MAX 64u
+#define PETHEME_SKIN_FILES_MAX 96u
+#define PETHEME_SKIN_TOTAL_MAX (48u * 1024u * 1024u)
+#define PETHEME_SKIN_RECIPE_MAX (64u * 1024u)   /* skin/skin.cfg */
+#define PETHEME_SKIN_RECIPE "skin.cfg"
 
 typedef struct {
     char key[24];
     uint8_t rgba[4];
 } petheme_color_t;
+
+/* A file of the skin: its name without "skin/". */
+typedef struct {
+    char name[PETHEME_FILE_NAME_MAX];
+    const uint8_t *data;
+    size_t len;
+} petheme_file_t;
 
 typedef struct {
     char name[PETHEME_NAME_MAX];
@@ -46,12 +62,22 @@ typedef struct {
     char cursor_name[PETHEME_FILE_NAME_MAX];
     const uint8_t *cursor;
     size_t cursor_len;
+    int skin;                  /* 1: the theme has its own skin (skin=yes) */
+    uint32_t nskin;
+    petheme_file_t skin_files[PETHEME_SKIN_FILES_MAX];   /* skin.cfg among them */
 } petheme_t;
 
 void petheme_init(petheme_t *t);
 /* Adds or replaces a colour; 0, or -1 when full or the key is bad. */
 int petheme_set_color(petheme_t *t, const char *key, const uint8_t rgba[4]);
 const petheme_color_t *petheme_color(const petheme_t *t, const char *key);
+/* Adds a file of the skin (the bytes stay the caller's) and sets t->skin;
+ * 0, or -1 for a bad name or kind, a second file of that name, too many. */
+int petheme_add_skin_file(petheme_t *t, const char *name, const uint8_t *data, size_t len);
+const petheme_file_t *petheme_skin_file(const petheme_t *t, const char *name);
+/* A name a skin file may have: plain, and .cfg (skin.cfg only), .png, .svg,
+ * .ttf, .otf or .txt. */
+int petheme_skin_name_ok(const char *name);
 
 /* The archive's size (written only if cap is enough: call with cap 0 to
  * know it). */
@@ -63,7 +89,8 @@ enum {
     PETHEME_ERR_NO_INI = -2,   /* no theme.ini */
     PETHEME_ERR_UNSAFE = -3,   /* a name with a folder or "..", too big */
     PETHEME_ERR_VALUE = -4,    /* a value out of range */
-    PETHEME_ERR_MISSING = -5,  /* theme.ini names a file that is not there */
+    PETHEME_ERR_MISSING = -5,  /* theme.ini names a file that is not there,
+                                  or skin=yes without skin/skin.cfg */
 };
 /* Reads a .petheme; *t points into tar for the files. */
 int petheme_read(petheme_t *t, const uint8_t *tar, size_t len);

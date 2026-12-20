@@ -128,6 +128,11 @@ typedef enum {
     // SLUI SDK 1.0.37): slui_theme_query reads it again from now on. Draw
     // again what the app colours by itself.
     SLUI_EVENT_THEME = 36,
+    // The screen is value x value2 (in the windows' pixels, after the
+    // interface scale; SLUI SDK 1.0.39): when the window opens and when the
+    // screen changes (a new mode, another scale). Only its size: what a
+    // browser's page asks with screen.width. slui_screen_size reads it too.
+    SLUI_EVENT_SCREEN = 37,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -143,7 +148,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 38u
+#define SLUI_SDK_VERSION_PATCH 39u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1468,6 +1473,9 @@ uint32_t slui_host_protocol_version(void);
 uint32_t slui_host_capabilities(void);
 // The body's size from the last SLUI_EVENT_RESIZE: 0 until the first one.
 void slui_viewport(uint32_t *w, uint32_t *h);
+// The screen's size from the last SLUI_EVENT_SCREEN (SLUI SDK 1.0.39): 0
+// until the first one, and with a Starlight older than that.
+void slui_screen_size(uint32_t *w, uint32_t *h);
 // What Starlight last said it could not do ("" if nothing). Settings's
 // calls: slui_reload_display (Starlight reads the display's settings again),
 // slui_reload_theme (the theme's). slui_open_app_bundle opens the app of

@@ -173,6 +173,7 @@ tell what the app can touch.
 void slui_begin_frame(void);
 void slui_end_frame(void);
 void slui_viewport(uint32_t *w, uint32_t *h);
+void slui_screen_size(uint32_t *w, uint32_t *h);
 void slui_clip_push(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 void slui_clip_pop(void);
 void slui_focus(uint32_t id);
@@ -183,6 +184,11 @@ void slui_focus(uint32_t id);
 - `slui_viewport` is the body's size from the last `SLUI_EVENT_RESIZE`
   (0 x 0 before the first one: lay out for `app.ini`'s `width` x `height`).
   Resizable windows send it on every resize; lay out from it every frame.
+- `slui_screen_size` is the screen's size, in the windows' pixels (after
+  the interface scale), from the last `SLUI_EVENT_SCREEN`: Starlight sends
+  it when the window opens and when the screen changes (SLUI SDK 1.0.39;
+  0 x 0 before, and with an older Starlight). Only the size: nothing of
+  what the screen shows.
 - `slui_clip_push` limits drawing to a rectangle (nested clips intersect);
   `slui_clip_pop` undoes the last one.
 - `slui_focus(id)` gives the keyboard focus to a control (a text field when a
