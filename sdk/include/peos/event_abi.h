@@ -50,7 +50,11 @@ typedef struct {
 #define PEOS_WAIT_WRITE  0x2u     /* space to write, or the reader went away */
 #define PEOS_WAIT_ERROR  0x8u     /* revents only: the descriptor cannot be waited on */
 
-#define PEOS_WAIT_MAX_ITEMS 64u
+/* Descriptors in one wait at most. 1024 since 2026-12-19 (it was 64): a
+ * port's poll() goes through one wait, and GLib's main loop in WebKit's
+ * network process waits on every connection of a page (YouTube's are more
+ * than 64). A program built with 64 still works: it passes fewer. */
+#define PEOS_WAIT_MAX_ITEMS 1024u
 #define PEOS_WAIT_FOREVER   (~0ull)
 
 typedef struct {

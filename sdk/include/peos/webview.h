@@ -73,6 +73,7 @@ typedef struct {
 #define PEOS_WV_FIND_CLOSE    0x8
 
 #define PEOS_WV_SET_USER_AGENT 1   /* the page's user agent ("": WebKit's) */
+#define PEOS_WV_SET_CONSOLE    2   /* "1": the page's console messages into the app's log */
 
 /* ---- webview to the app ---- */
 #define PEOS_WV_READY     101u   /* v0: webview's PEOS_WEBVIEW_ABI */
@@ -105,6 +106,9 @@ typedef struct {
 #define PEOS_WV_ASK_MICROPHONE    2
 #define PEOS_WV_ASK_CAMERA        3
 #define PEOS_WV_ASK_LOCATION      4
+/* PEOS_WV_ASK: v0 the question's number (PEOS_WV_PERMISSION answers it),
+ * v1 PEOS_WV_ASK_*, v2 1 when the camera is asked with the microphone;
+ * text the site's origin */
 
 #define PEOS_WV_DL_STARTED  1
 #define PEOS_WV_DL_PROGRESS 2

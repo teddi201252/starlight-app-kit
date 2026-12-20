@@ -16,6 +16,11 @@ extern "C" {
 #define O_DIRECTORY 0x10000
 #define O_NOFOLLOW 0x20000
 #define O_CLOEXEC 0x80000
+/* O_SYNC, O_DSYNC, O_RSYNC: a write is in the file system when it returns,
+ * on PeOS always; open takes them and does nothing more (GStreamer's filesink) */
+#define O_DSYNC 0x1000
+#define O_SYNC 0x101000
+#define O_RSYNC O_SYNC
 #define F_DUPFD 0
 #define F_DUPFD_CLOEXEC 1030
 #define F_GETFD 1
@@ -23,6 +28,14 @@ extern "C" {
 #define F_GETFL 3
 #define F_SETFL 4
 #define FD_CLOEXEC 1
+/* memfd's seals: PeOS's shared memory has none, fcntl answers EINVAL (as for
+ * memory that does not take them); GStreamer's shm allocator asks */
+#define F_ADD_SEALS 1033
+#define F_GET_SEALS 1034
+#define F_SEAL_SEAL 0x0001
+#define F_SEAL_SHRINK 0x0002
+#define F_SEAL_GROW 0x0004
+#define F_SEAL_WRITE 0x0008
 /* record locks: PeOS has none, fcntl answers ENOLCK (src/fs.c) */
 #define F_GETLK 5
 #define F_SETLK 6

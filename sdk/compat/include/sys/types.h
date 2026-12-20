@@ -20,5 +20,12 @@ typedef unsigned long fsfilcnt_t;
 typedef long suseconds_t;
 typedef unsigned int useconds_t;
 typedef int id_t;
+/* the BSD names (u_int, u_long...), as musl and glibc give them: usrsctp,
+ * libnice and older network code use them */
+typedef unsigned char u_char;
+typedef unsigned short u_short;
+typedef unsigned int u_int;
+typedef unsigned long u_long;
+typedef char *caddr_t;
 /* fd_set and select, as glibc gives them with sys/types.h (ENet counts on it) */
 #include <sys/select.h>

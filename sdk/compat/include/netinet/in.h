@@ -17,6 +17,8 @@ struct sockaddr_in {
     unsigned char sin_zero[8];
 };
 
+#include <string.h>   /* memcmp, for IN6_ARE_ADDR_EQUAL */
+
 struct in6_addr {
     uint8_t s6_addr[16];
 };
@@ -74,6 +76,8 @@ extern const struct in6_addr in6addr_any, in6addr_loopback;
      ((const uint32_t *)(a)->s6_addr)[2] == 0 && (a)->s6_addr[12] == 0 && (a)->s6_addr[13] == 0 && \
      (a)->s6_addr[14] == 0 && (a)->s6_addr[15] == 1)
 #define IN6_IS_ADDR_MULTICAST(a) ((a)->s6_addr[0] == 0xff)
+#define IPPORT_RESERVED 1024   /* the ports below it were root's on Unix */
+#define IN6_ARE_ADDR_EQUAL(a, b) (memcmp((a)->s6_addr, (b)->s6_addr, 16) == 0)
 #define IN6_IS_ADDR_LINKLOCAL(a) ((a)->s6_addr[0] == 0xfe && ((a)->s6_addr[1] & 0xc0) == 0x80)
 #define IN6_IS_ADDR_SITELOCAL(a) ((a)->s6_addr[0] == 0xfe && ((a)->s6_addr[1] & 0xc0) == 0xc0)
 #define IN6_IS_ADDR_V4MAPPED(a) \

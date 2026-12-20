@@ -80,6 +80,7 @@ struct linger {
 #define MSG_PEEK 0x2
 #define MSG_CTRUNC 0x8
 #define MSG_TRUNC 0x20
+#define MSG_EOR 0x80   /* a record's end: what SEQPACKET keeps anyway (usrsctp names it) */
 #define MSG_DONTWAIT 0x40
 #define MSG_WAITALL 0x100
 #define MSG_NOSIGNAL 0x4000

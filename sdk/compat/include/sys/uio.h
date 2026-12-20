@@ -1,6 +1,7 @@
 /* libpeos-compat: writev and readv. */
 #pragma once
 #include <sys/types.h>
+#define UIO_MAXIOV 1024   /* as IOV_MAX */
 struct iovec {
     void *iov_base;
     size_t iov_len;
