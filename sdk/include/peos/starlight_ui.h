@@ -148,7 +148,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 41u
+#define SLUI_SDK_VERSION_PATCH 42u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1102,53 +1102,72 @@ static inline void slui_color_picker_rgb_to_hsv(uint8_t r, uint8_t g, uint8_t b,
     *h %= 360u;
 }
 
-/* Places the picker (320 x 298) in the middle of a viewport_w x viewport_h
+/* Places the picker (340 x 318) in the middle of a viewport_w x viewport_h
  * window: once when it opens and when the window changes size. */
 static inline void slui_color_picker_prepare(slui_color_picker_t *p,
                                              uint32_t viewport_w, uint32_t viewport_h) {
     if (!p) return;
-    p->w = 320u;
-    p->h = 298u;
+    p->w = 340u;
+    p->h = 318u;
     p->x = (viewport_w > p->w) ? ((viewport_w - p->w) / 2u) : 0u;
     p->y = (viewport_h > p->h) ? ((viewport_h - p->h) / 2u) : 0u;
 
-    p->spectrum_x = p->x + 10u;
-    p->spectrum_y = p->y + 30u;
+    // SLUI SDK 1.0.42: buttons as the dialogs' (36 high)
+    p->spectrum_x = p->x + 20u;
+    p->spectrum_y = p->y + 44u;
     p->spectrum_w = 156u;
     p->spectrum_h = 156u;
-    p->preview_x = p->x + 176u;
-    p->preview_y = p->y + 50u;
-    p->preview_w = 134u;
-    p->preview_h = 32u;
-    p->slider_x = p->x + 64u;
-    p->slider_w = 246u;
-    p->hue_y = p->y + 194u;
-    p->sat_y = p->y + 218u;
-    p->val_y = p->y + 242u;
-    p->btn_y = p->y + 268u;
-    p->ok_x = p->x + 240u;
-    p->cancel_x = p->x + 164u;
+    p->preview_x = p->x + 192u;
+    p->preview_y = p->y + 66u;
+    p->preview_w = 128u;
+    p->preview_h = 40u;
+    p->slider_x = p->x + 84u;
+    p->slider_w = 236u;
+    p->hue_y = p->y + 214u;
+    p->sat_y = p->y + 240u;
+    p->val_y = p->y + 240u;
+    p->btn_y = p->y + 266u;
+    p->ok_x = p->x + 210u;
+    p->cancel_x = p->x + 90u;
 }
 
-/* The picker at h, s, v (and a when show_alpha), with its title; drawn every
- * frame while it is open, after the window's controls, with an id for each
- * of its controls. */
-static inline void slui_color_picker_draw(const slui_color_picker_t *p,
-                                          uint32_t viewport_w, uint32_t viewport_h,
-                                          uint32_t id_slider_h, uint32_t id_slider_s, uint32_t id_slider_v, uint32_t id_slider_a,
-                                          uint32_t id_cancel, uint32_t id_ok,
-                                          uint32_t h, uint32_t s, uint32_t v, uint32_t a,
-                                          uint8_t show_alpha,
-                                          const char *title) {
+/* The picker's words, in the app's language (SLUI SDK 1.0.42): NULL ones
+ * are English. */
+typedef struct {
+    const char *preview;
+    const char *hue;
+    const char *alpha;
+    const char *cancel;
+    const char *ok;
+} slui_color_picker_words_t;
+
+/* The picker at h, s, v (and a when show_alpha), with its title and words;
+ * drawn every frame while it is open, after the window's controls, with an
+ * id for each of its controls. */
+static inline void slui_color_picker_draw_words(const slui_color_picker_t *p,
+                                                uint32_t viewport_w, uint32_t viewport_h,
+                                                uint32_t id_slider_h, uint32_t id_slider_s, uint32_t id_slider_v,
+                                                uint32_t id_slider_a, uint32_t id_cancel, uint32_t id_ok,
+                                                uint32_t h, uint32_t s, uint32_t v, uint32_t a,
+                                                uint8_t show_alpha, const char *title,
+                                                const slui_color_picker_words_t *words) {
     uint8_t pr = 0u, pg = 0u, pb = 0u;
     uint32_t selector_x = 0u;
     uint32_t selector_y = 0u;
+    slui_color_picker_words_t wd = { "Preview", "Hue", "Alpha", "Cancel", "OK" };
     if (!p) return;
+    if (words) {
+        if (words->preview) wd.preview = words->preview;
+        if (words->hue) wd.hue = words->hue;
+        if (words->alpha) wd.alpha = words->alpha;
+        if (words->cancel) wd.cancel = words->cancel;
+        if (words->ok) wd.ok = words->ok;
+    }
     if (!title) title = "Color picker";
     (void)id_slider_v;
     slui_rect_a_theme(0u, 0u, viewport_w, viewport_h, SLUI_COLOR_BG_CANVAS, 160u);
-    slui_rect_theme(p->x, p->y, p->w, p->h, SLUI_COLOR_BG_PANEL);
-    slui_label_theme(p->x + 10u, p->y + 10u, SLUI_COLOR_TEXT_PRIMARY, title);
+    slui_surface(SLUI_SURF_RAISED, p->x, p->y, p->w, p->h, 18u);
+    slui_label_in_theme(p->x + 20u, p->y + 10u, p->w - 40u, 28u, SLUI_ALIGN_LEFT, SLUI_COLOR_TEXT_PRIMARY, title);
 
     slui_color_picker_hsv_to_rgb(h, 255u, 255u, &pr, &pg, &pb);
     slui_gradient_fill_2d(p->spectrum_x, p->spectrum_y, p->spectrum_w, p->spectrum_h,
@@ -1161,27 +1180,37 @@ static inline void slui_color_picker_draw(const slui_color_picker_t *p,
     selector_y = p->spectrum_y + ((s * (p->spectrum_h - 1u)) / 255u);
     if (selector_x > p->spectrum_x) slui_rect_theme(selector_x - 1u, selector_y, 3u, 1u, SLUI_COLOR_TEXT_PRIMARY);
     if (selector_y > p->spectrum_y) slui_rect_theme(selector_x, selector_y - 1u, 1u, 3u, SLUI_COLOR_TEXT_PRIMARY);
-    slui_label_theme(p->spectrum_x, p->spectrum_y + p->spectrum_h + 4u, SLUI_COLOR_TEXT_SECONDARY, "X = Brightness, Y = Saturazione");
 
     slui_color_picker_hsv_to_rgb(h, s, v, &pr, &pg, &pb);
-    slui_label_theme(p->preview_x, p->y + 34u, SLUI_COLOR_TEXT_SECONDARY, "Preview");
+    slui_label_in_theme(p->preview_x, p->spectrum_y, p->preview_w, 20u, SLUI_ALIGN_LEFT, SLUI_COLOR_TEXT_SECONDARY,
+                        wd.preview);
     slui_rect(p->preview_x, p->preview_y, p->preview_w, p->preview_h, pr, pg, pb);
     if (show_alpha && a < 255u) {
         slui_rect_a(p->preview_x, p->preview_y, p->preview_w, p->preview_h, 255u, 255u, 255u, (uint8_t)(255u - a));
     }
 
-    slui_label_theme(p->x + 10u, p->hue_y, SLUI_COLOR_TEXT_SECONDARY, "Hue");
+    slui_label_in_theme(p->x + 20u, p->hue_y, p->slider_x - p->x - 28u, 18u, SLUI_ALIGN_LEFT, SLUI_COLOR_TEXT_SECONDARY,
+                        wd.hue);
     slui_slider_u32(id_slider_h, p->slider_x, p->hue_y, p->slider_w, 0u, 359u, h);
     if (show_alpha) {
-        uint32_t ay = p->sat_y;
-        slui_label_theme(p->x + 10u, ay, SLUI_COLOR_TEXT_SECONDARY, "Alpha");
-        slui_slider_u32(id_slider_a, p->slider_x, ay, p->slider_w, 0u, 255u, a);
-        slui_button_primary(id_ok, p->ok_x, p->btn_y, 70u, 24u, 1u, "Conferma");
-        slui_button(id_cancel, p->cancel_x, p->btn_y, 70u, 24u, "Annulla");
-        return;
+        slui_label_in_theme(p->x + 20u, p->sat_y, p->slider_x - p->x - 28u, 18u, SLUI_ALIGN_LEFT,
+                            SLUI_COLOR_TEXT_SECONDARY, wd.alpha);
+        slui_slider_u32(id_slider_a, p->slider_x, p->sat_y, p->slider_w, 0u, 255u, a);
     }
-    slui_button_primary(id_ok, p->ok_x, p->btn_y, 70u, 24u, 1u, "Conferma");
-    slui_button(id_cancel, p->cancel_x, p->btn_y, 70u, 24u, "Annulla");
+    slui_button(id_cancel, p->cancel_x, p->btn_y, 110u, 36u, wd.cancel);
+    slui_button_primary(id_ok, p->ok_x, p->btn_y, 110u, 36u, 1u, wd.ok);
+}
+
+/* As slui_color_picker_draw_words, its words in English. */
+static inline void slui_color_picker_draw(const slui_color_picker_t *p,
+                                          uint32_t viewport_w, uint32_t viewport_h,
+                                          uint32_t id_slider_h, uint32_t id_slider_s, uint32_t id_slider_v, uint32_t id_slider_a,
+                                          uint32_t id_cancel, uint32_t id_ok,
+                                          uint32_t h, uint32_t s, uint32_t v, uint32_t a,
+                                          uint8_t show_alpha,
+                                          const char *title) {
+    slui_color_picker_draw_words(p, viewport_w, viewport_h, id_slider_h, id_slider_s, id_slider_v, id_slider_a,
+                                 id_cancel, id_ok, h, s, v, a, show_alpha, title, NULL);
 }
 
 /* The picker's events, given to it first while it is open: a slider or the
