@@ -100,6 +100,10 @@ int petheme_skin_name_ok(const char *name);
 /* The archive's size (written only if cap is enough: call with cap 0 to
  * know it). */
 size_t petheme_write(const petheme_t *t, uint8_t *out, size_t cap);
+/* theme.ini's text for t (the one petheme_write puts in the archive), NUL
+ * ended; its length, or 0 when it does not fit in cap. A theme kept as a
+ * folder of plain files has it (Theme Editor, docs/skin-colors-plan.md, phase 19). */
+size_t petheme_ini(const petheme_t *t, char *ini, size_t cap);
 
 enum {
     PETHEME_OK = 0,
@@ -112,6 +116,9 @@ enum {
 };
 /* Reads a .petheme; *t points into tar for the files. */
 int petheme_read(petheme_t *t, const uint8_t *tar, size_t len);
+/* Reads theme.ini's text into t (already petheme_init'ed), as petheme_read
+ * does: the same checks, no files (their names only). */
+int petheme_read_ini(petheme_t *t, const char *ini, size_t len);
 
 /* A name fit for a file: letters, digits, space, - _ . kept, others "_". */
 void petheme_file_name(const char *theme_name, char *out, size_t cap);
