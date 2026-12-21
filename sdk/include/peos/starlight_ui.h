@@ -148,7 +148,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 42u
+#define SLUI_SDK_VERSION_PATCH 43u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -541,6 +541,10 @@ void slui_text_hint(uint32_t field_id, const char *hint);
 // (typing replaces it), a click while it has it places the caret, a double
 // click selects a word, a press dragged selects that range.
 #define SLUI_TA_SELECT_ON_FOCUS 8u
+// The text in mono cells, a fixed width for each character (SLUI SDK
+// 1.0.43, Voyager): an editor of code. Without it a field's text is in the
+// interface's face, a theme's font when it has one.
+#define SLUI_TA_MONO 16u
 void slui_text_area_options(uint32_t id, uint32_t flags);
 // What a search found in the area: count ranges of bytes [start, end), as
 // pairs in ranges (at most 256 are shown); current is the one shown
