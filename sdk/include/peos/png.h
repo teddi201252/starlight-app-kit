@@ -29,6 +29,12 @@ enum {
  * anything is allocated. PEOS_PNG_OK or a PEOS_PNG_ERR_*. */
 int peos_png_decode(const uint8_t *data, size_t len, uint32_t max_pixels, uint8_t **rgba, uint32_t *w, uint32_t *h);
 
+/* w x h RGBA pixels (alpha not premultiplied) -> *png, a PNG of them,
+ * malloc'd (the caller frees it), *len bytes. The rows go in stored deflate
+ * blocks: no compression, for small pictures (a theme's miniature, phase 15).
+ * PEOS_PNG_OK, or PEOS_PNG_ERR_TOO_BIG / PEOS_PNG_ERR_MEMORY. */
+int peos_png_encode(const uint8_t *rgba, uint32_t w, uint32_t h, uint8_t **png, size_t *len);
+
 /* Only the size, from IHDR (the chunks are not all checked). */
 int peos_png_size(const uint8_t *data, size_t len, uint32_t *w, uint32_t *h);
 #ifdef __cplusplus
