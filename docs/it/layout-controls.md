@@ -6,6 +6,7 @@
 void slui_begin_frame(void);
 void slui_end_frame(void);
 void slui_viewport(uint32_t *w, uint32_t *h);
+void slui_screen_size(uint32_t *w, uint32_t *h);
 void slui_clip_push(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 void slui_clip_pop(void);
 void slui_focus(uint32_t id);
@@ -17,6 +18,11 @@ void slui_focus(uint32_t id);
   (0 x 0 prima del primo: fai il layout per `width` x `height` di `app.ini`).
   Le finestre ridimensionabili lo mandano a ogni ridimensionamento; fai il
   layout partendo da lì a ogni frame.
+- `slui_screen_size` è la grandezza dello schermo, nei pixel delle finestre
+  (dopo la scala dell'interfaccia), dall'ultimo `SLUI_EVENT_SCREEN`:
+  Starlight lo manda quando la finestra si apre e quando lo schermo cambia
+  (SLUI SDK 1.0.39; 0 x 0 prima, e con uno Starlight più vecchio). Solo la
+  grandezza: niente di quello che lo schermo mostra.
 - `slui_clip_push` limita il disegno a un rettangolo (i ritagli annidati si
   intersecano); `slui_clip_pop` annulla l'ultimo.
 - `slui_focus(id)` dà la tastiera a un controllo (un campo di testo quando si
