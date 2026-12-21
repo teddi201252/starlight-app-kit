@@ -5,7 +5,10 @@ extern "C" {
 /* A theme to export and import (release 0.16.0, phase 8): a .petheme file
  * is an uncompressed tar (ustar) with
  *   theme.ini   name=, author=, version=, min_peos=, mode=day|night,
- *               color.<key>=r,g,b,a (the keys of theme.cfg), font=<a name,
+ *               color.<key>=r,g,b,a (the keys of theme.cfg: the colours
+ *               of its mode), color-d.<key>, color-n.<key> (its own colours
+ *               by day and by night, for Settings' Day or night; a mode
+ *               without them is PeOS's palette), font=<a name,
  *               not a path>, animations=0|1, animation_speed=10..100,
  *               cursor_theme=soft|image, background=<file>, cursor=<file>
  *               skin=yes (the theme has its own skin: skin/skin.cfg)
@@ -52,6 +55,9 @@ typedef struct {
     int mode;                  /* 0 day, 1 night, -1 not said */
     uint32_t ncolors;
     petheme_color_t colors[PETHEME_COLORS_MAX];
+    /* color-d., color-n.: the theme's own palette by day [0] and by night [1] */
+    uint32_t nmode_colors[2];
+    petheme_color_t mode_colors[2][PETHEME_COLORS_MAX];
     char font[PETHEME_FILE_NAME_MAX];   /* a font's file name, or "" */
     int animations;            /* 0, 1, or -1 */
     int animation_speed;       /* 10..100, or -1 */
@@ -71,6 +77,10 @@ void petheme_init(petheme_t *t);
 /* Adds or replaces a colour; 0, or -1 when full or the key is bad. */
 int petheme_set_color(petheme_t *t, const char *key, const uint8_t rgba[4]);
 const petheme_color_t *petheme_color(const petheme_t *t, const char *key);
+/* The same for the theme's palette by day (night 0, color-d.) or by night
+ * (night 1, color-n.). */
+int petheme_set_mode_color(petheme_t *t, int night, const char *key, const uint8_t rgba[4]);
+const petheme_color_t *petheme_mode_color(const petheme_t *t, int night, const char *key);
 /* Adds a file of the skin (the bytes stay the caller's) and sets t->skin;
  * 0, or -1 for a bad name or kind, a second file of that name, too many. */
 int petheme_add_skin_file(petheme_t *t, const char *name, const uint8_t *data, size_t len);
