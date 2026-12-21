@@ -1,4 +1,4 @@
 # Where sdk/ comes from (written by scripts/sync_sdk.py)
-peos_commit=178b115b
+peos_commit=8cef7412
 synced=2026-12-21
-slui_sdk=1.0.39
+slui_sdk=1.0.40

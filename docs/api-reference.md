@@ -376,6 +376,11 @@ void slui_set_font_px(uint32_t font_px);
 
 - `slui_label_align`: `SLUI_ALIGN_LEFT` (starts at x), `CENTER` (centred on
   x), `RIGHT` (ends at x).
+- `slui_label_in(x, y, w, h, align, ...)` puts a text in its box; one longer
+  than `w` is cut there with "..." by Starlight, which measures it in the
+  font in use, a theme's wider one too (SLUI SDK 1.0.40; not cut by a
+  Starlight of before). `slui_host_cuts_labels()` says whether it does: an
+  app need not guess the width of its texts.
 - `slui_face` picks one of the skin's fonts for the labels after it (the
   `slui_label*` calls, not the controls); `NULL` or `""` goes back to the
   default. Every frame starts with the default. The number in a font's

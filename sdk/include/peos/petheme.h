@@ -4,13 +4,16 @@ extern "C" {
 #endif
 /* A theme to export and import (release 0.16.0, phase 8): a .petheme file
  * is an uncompressed tar (ustar) with
- *   theme.ini   name=, author=, version=, min_peos=, mode=day|night,
+ *   theme.ini   name=, author=, description=, version=, min_peos=, mode=day|night,
  *               color.<key>=r,g,b,a (the keys of theme.cfg: the colours
  *               of its mode), color-d.<key>, color-n.<key> (its own colours
  *               by day and by night, for Settings' Day or night; a mode
  *               without them is PeOS's palette), font=<a name,
  *               not a path>, animations=0|1, animation_speed=10..100,
  *               cursor_theme=soft|image, background=<file>, cursor=<file>
+ *               background-n=<file> (its background at night: with Day
+ *               or night, docs/skin-colors-plan.md, phase 17; without
+ *               it the night has the day's)
  *               skin=yes (the theme has its own skin: skin/skin.cfg)
  *   <the files theme.ini names> (the background, the cursor image)
  *   skin/<file>  the skin's recipe, skin/skin.cfg, and the files it names
@@ -29,6 +32,7 @@ extern "C" {
 #define PETHEME_INI_MAX (16u * 1024u)
 #define PETHEME_FILE_MAX (16u * 1024u * 1024u)
 #define PETHEME_NAME_MAX 48u
+#define PETHEME_DESC_MAX 96u
 #define PETHEME_FILE_NAME_MAX 64u
 #define PETHEME_SKIN_FILES_MAX 96u
 #define PETHEME_SKIN_TOTAL_MAX (48u * 1024u * 1024u)
@@ -50,6 +54,7 @@ typedef struct {
 typedef struct {
     char name[PETHEME_NAME_MAX];
     char author[PETHEME_NAME_MAX];
+    char description[PETHEME_DESC_MAX];   /* a line under its name in Settings ("" none) */
     char version[16];
     char min_peos[16];
     int mode;                  /* 0 day, 1 night, -1 not said */
@@ -65,6 +70,9 @@ typedef struct {
     char background_name[PETHEME_FILE_NAME_MAX];
     const uint8_t *background; /* points into the tar (read) or the caller's bytes (write) */
     size_t background_len;
+    char background_n_name[PETHEME_FILE_NAME_MAX];   /* background-n=, or "" */
+    const uint8_t *background_n;
+    size_t background_n_len;
     char cursor_name[PETHEME_FILE_NAME_MAX];
     const uint8_t *cursor;
     size_t cursor_len;

@@ -126,6 +126,11 @@ void slui_set_font_px(uint32_t font_px);
 
 - `slui_label_align`: `SLUI_ALIGN_LEFT` (inizia a x), `CENTER` (centrato su
   x), `RIGHT` (finisce a x).
+- `slui_label_in(x, y, w, h, align, ...)` mette un testo nel suo riquadro; se
+  è più lungo di `w` Starlight lo taglia lì con "…", misurandolo nel
+  carattere in uso, anche quello più largo di un tema (SLUI SDK 1.0.40; uno
+  Starlight più vecchio non lo taglia). `slui_host_cuts_labels()` dice se lo
+  fa: un'app non deve indovinare la larghezza dei suoi testi.
 - `slui_face` sceglie uno dei caratteri della skin per le etichette dopo di
   essa (le chiamate `slui_label*`, non i controlli); `NULL` o `""` torna a
   quello di base. Ogni frame inizia con quello di base. Il numero nel nome

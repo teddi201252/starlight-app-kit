@@ -148,7 +148,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 39u
+#define SLUI_SDK_VERSION_PATCH 40u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -681,6 +681,8 @@ void slui_label_align_theme(uint32_t x, uint32_t y, slui_align_t align, slui_col
 // of w. For any text that belongs to a box (a number in its circle, a
 // button's label, a row by its icon): no guessed "y + 10" (AGENTS.md, the
 // design is the implementation).
+// A text longer than w is cut there with "..." (SLUI SDK 1.0.40: Starlight
+// measures it in the font in use; with a Starlight of before it is not cut).
 void slui_label_in(uint32_t x, uint32_t y, uint32_t w, uint32_t h, slui_align_t align, const char *text,
                    uint8_t r, uint8_t g, uint8_t b);
 // The same in a colour of the theme, which follows day and night.
@@ -1470,6 +1472,9 @@ void slui_recent_dir(const char *dir);
 uint32_t slui_sdk_version_u32(void);
 uint32_t slui_protocol_version(void);
 uint32_t slui_host_protocol_version(void);
+// 1 when the host cuts a slui_label_in to its box itself (SLUI SDK 1.0.40):
+// an app need not guess the width of its texts.
+uint8_t slui_host_cuts_labels(void);
 uint32_t slui_host_capabilities(void);
 // The body's size from the last SLUI_EVENT_RESIZE: 0 until the first one.
 void slui_viewport(uint32_t *w, uint32_t *h);
