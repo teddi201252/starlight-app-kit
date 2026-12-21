@@ -126,6 +126,16 @@ void slui_set_font_px(uint32_t font_px);
 
 - `slui_label_align`: `SLUI_ALIGN_LEFT` (inizia a x), `CENTER` (centrato su
   x), `RIGHT` (finisce a x).
+- `slui_pixels_alpha(x, y, w, h, sx, sy)` mostra i pixel dell'app come
+  0xAARRGGBB premoltiplicati, fusi sopra quello che è disegnato prima: le
+  superfici della skin (`slui_surface`) prima, le icone e i grafici
+  dell'app sopra (SLUI SDK 1.0.41; `slui_host_pixels_alpha()` dice se
+  Starlight lo sa fare). Il mouse arriva sulla zona del primo
+  `slui_pixels` del fotogramma: altri pezzi dello stesso buffer, con la
+  stessa origine, non la spostano.
+- `SLUI_SURF_DARK` è una scheda scura (quella di un grafico, la barra di un
+  lettore), scura di giorno e di notte, a parte l'accento
+  (`SLUI_SURF_NIGHT`), che un tema può colorare di notte (SLUI SDK 1.0.41).
 - `slui_label_in(x, y, w, h, align, ...)` mette un testo nel suo riquadro; se
   è più lungo di `w` Starlight lo taglia lì con "…", misurandolo nel
   carattere in uso, anche quello più largo di un tema (SLUI SDK 1.0.40; uno

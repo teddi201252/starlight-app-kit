@@ -45,6 +45,15 @@ The SLUI controls already have it, by day and by night; drawing your own,
 use `slui_surface` and the theme's colours (`SLUI_COLOR_*`), never fixed
 greys, so the night theme works by itself.
 
+- No margin around the app: the window's body starts at its edge, and the
+  margin is Starlight's frame's (the theme in use's, the same for every
+  app). Draw from 0,0 to `slui_viewport`; the room between the app's own
+  parts stays yours.
+- Panels, buttons and fields are the skin's (`slui_surface`, the SLUI
+  controls): a dark panel is `SLUI_SURF_DARK`, the accent (chosen,
+  primary) `SLUI_SURF_NIGHT`. Pixels of the app's own (a graph, a picture,
+  icons) go over the surfaces with `slui_pixels_alpha`, clear where it
+  draws nothing.
 - Text sits in the middle of its box (`slui_label_in`), measured, never
   moved by eye.
 - Everything has a state under the mouse, chosen, chosen and under the

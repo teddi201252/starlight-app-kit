@@ -148,7 +148,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 40u
+#define SLUI_SDK_VERSION_PATCH 41u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -655,6 +655,10 @@ typedef enum {
     // #1C2440.
     SLUI_SURF_PANEL = 13,
     SLUI_SURF_PANEL_WELL = 14,
+    // A dark card (SLUI SDK 1.0.41): an app's night card, dark by day and at
+    // night, apart from the accent (SLUI_SURF_NIGHT), which a theme may colour
+    // at night. A Starlight of before draws nothing for it.
+    SLUI_SURF_DARK = 15,
 } slui_surface_kind_t;
 
 typedef enum {
@@ -1310,12 +1314,21 @@ void slui_image_file(uint32_t x, uint32_t y, uint32_t w, uint32_t h,
 //   slui_pixels_buffer(): its rows, XRGB8888 (0x00RRGGBB), pitch bytes apart;
 //     NULL until it came.
 //   slui_pixels(x, y, w, h, sx, sy): in a frame, the part from sx,sy shown at
-//     x,y of the body, under what is drawn after it.
+//     x,y of the body, under what is drawn after it. The mouse comes over
+//     the first one's place; more pieces of the buffer in the same frame at
+//     the same origin (x - sx, y - sy: over surfaces of the skin drawn after
+//     the first) do not move it (SLUI SDK 1.0.41).
 //   slui_pixels_damage(x, y, w, h): the pixels changed there between frames
 //     (a page arriving, a scroll): Starlight shows them, no new frame needed.
 void slui_pixels_open(uint32_t w, uint32_t h);
 uint32_t *slui_pixels_buffer(uint32_t *w, uint32_t *h, uint32_t *pitch);
 void slui_pixels(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t sx, uint32_t sy);
+// The same, the pixels 0xAARRGGBB premultiplied: blended over what is drawn
+// before them (the skin's surfaces under an app's own icons and graphs:
+// SLUI SDK 1.0.41, phase 18 of docs/skin-colors-plan.md). A host of before
+// draws them opaque: ask slui_host_pixels_alpha() first.
+void slui_pixels_alpha(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t sx, uint32_t sy);
+uint8_t slui_host_pixels_alpha(void);
 void slui_pixels_damage(uint32_t x, uint32_t y, uint32_t w, uint32_t h);
 
 // The pointer Starlight shows over the app's pixels (SLUI SDK 1.0.9), until

@@ -376,6 +376,15 @@ void slui_set_font_px(uint32_t font_px);
 
 - `slui_label_align`: `SLUI_ALIGN_LEFT` (starts at x), `CENTER` (centred on
   x), `RIGHT` (ends at x).
+- `slui_pixels_alpha(x, y, w, h, sx, sy)` shows the app's pixels as
+  0xAARRGGBB premultiplied, blended over what is drawn before them: the
+  skin's surfaces (`slui_surface`) first, the app's own icons and graphs
+  over them (SLUI SDK 1.0.41; `slui_host_pixels_alpha()` says whether
+  Starlight can). The mouse comes over the first `slui_pixels` of a frame:
+  more pieces of the same buffer at the same origin do not move it.
+- `SLUI_SURF_DARK` is a dark card (a graph's, a player's bar), dark by day
+  and at night, apart from the accent (`SLUI_SURF_NIGHT`), which a theme
+  may colour at night (SLUI SDK 1.0.41).
 - `slui_label_in(x, y, w, h, align, ...)` puts a text in its box; one longer
   than `w` is cut there with "..." by Starlight, which measures it in the
   font in use, a theme's wider one too (SLUI SDK 1.0.40; not cut by a

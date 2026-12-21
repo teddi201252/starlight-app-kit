@@ -46,6 +46,15 @@ rientrano, pannelli notte per quello che è del sistema, un solo accent
 disegni i tuoi, usa `slui_surface` e i colori del tema (`SLUI_COLOR_*`),
 mai grigi fissi, così il tema notte funziona da solo.
 
+- Nessun margine intorno all'app: il corpo della finestra comincia dal
+  bordo, e il margine lo dà la cornice di Starlight (quello del tema in
+  uso, uguale per tutte le app). Disegna da 0,0 fino a `slui_viewport`;
+  gli spazi tra le parti dell'app restano tuoi.
+- I pannelli, i pulsanti, i campi li disegna la skin (`slui_surface`, i
+  controlli SLUI): un pannello scuro è `SLUI_SURF_DARK`, l'accento
+  (scelto, principale) `SLUI_SURF_NIGHT`. Se l'app ha pixel suoi (un
+  grafico, un'immagine, icone), sopra le superfici con
+  `slui_pixels_alpha`, trasparenti dove non disegna.
 - Il testo sta al centro del suo riquadro (`slui_label_in`), misurato, mai
   spostato a occhio.
 - Ogni cosa ha uno stato sotto il mouse, scelto, scelto e sotto il mouse, e
