@@ -148,7 +148,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 43u
+#define SLUI_SDK_VERSION_PATCH 44u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -520,6 +520,16 @@ void slui_context_menu_state(uint32_t id,
                              uint32_t x, uint32_t y, uint32_t w, uint32_t h,
                              uint32_t option_count, uint8_t enabled,
                              const char *options_pipe);
+// Before an option's text, and before its "~": it begins a group, with a line
+// above it: "Apri|" SLUI_MENU_GROUP "Copia|~Incolla". The line is no option:
+// the indices count the options only. In slui_text_menu too (SLUI SDK 1.0.44).
+#define SLUI_MENU_GROUP "\035"
+// Opens the menu with this id at x, y of the body, for an app that learns
+// what is there only after the right click (Pegasus: a page's image or
+// link). The menu is given in each frame as always; with w and h 0 no right
+// click opens it by itself. A click made meanwhile: it does not open
+// (SLUI SDK 1.0.44).
+void slui_context_menu_open(uint32_t id, uint32_t x, uint32_t y);
 
 // A text field's menu (the right button on it) is Starlight's: undo, redo,
 // cut, copy, paste, paste from the clipboard manager, delete, select all

@@ -61,6 +61,11 @@ typedef struct {
 #define PEOS_WV_PERMISSION 12u   /* v0 the request (PEOS_WV_ASK), v1 1 allowed, 0 refused */
 #define PEOS_WV_SET        13u   /* v0 PEOS_WV_SET_*, text the value */
 #define PEOS_WV_FORGET     14u   /* the sites' data (cookies, storage, cache): text an origin, "" all */
+#define PEOS_WV_EDIT       15u   /* v0 PEOS_WV_EDIT_*: the page's editor does it (cut, copy,
+                                    paste, undo and redo: PEOS_WV_EVENT, SLUI_EVENT_CLIPCMD) */
+#define PEOS_WV_SAVE_IMAGE 16u   /* the image of the page's last PEOS_WV_MENU into the file
+                                    text (over it, if it is there; with no extension, the
+                                    image's kind is added); told as a download */
 
 #define PEOS_WV_NAV_BACK    1
 #define PEOS_WV_NAV_FORWARD 2
@@ -71,6 +76,9 @@ typedef struct {
 #define PEOS_WV_FIND_PREVIOUS 0x2
 #define PEOS_WV_FIND_CASE     0x4
 #define PEOS_WV_FIND_CLOSE    0x8
+
+#define PEOS_WV_EDIT_DELETE     1   /* the text chosen, in a field */
+#define PEOS_WV_EDIT_SELECT_ALL 2
 
 #define PEOS_WV_SET_USER_AGENT 1   /* the page's user agent ("": WebKit's) */
 #define PEOS_WV_SET_CONSOLE    2   /* "1": the page's console messages into the app's log */
@@ -96,6 +104,21 @@ typedef struct {
 #define PEOS_WV_FAILED    116u   /* text: why the page did not load */
 #define PEOS_WV_LINK      117u   /* text: the link under the pointer ("" none) */
 #define PEOS_WV_NOTIFY    118u   /* a site's notification: text "origin\ntitle\nbody" */
+
+#define PEOS_WV_MENU      119u   /* the right button (the page did not keep it for a menu
+                                    of its own): v0, v1 where, v2 PEOS_WV_MENU_*, what is
+                                    there; text "link\nimage\ntext chosen" ("" none; an
+                                    address too long to tell: "", its flag set) */
+
+#define PEOS_WV_MENU_LINK      0x01
+#define PEOS_WV_MENU_IMAGE     0x02
+#define PEOS_WV_MENU_SELECTION 0x04   /* on the text chosen */
+#define PEOS_WV_MENU_FIELD     0x08   /* in a field, and what its editor can do now: */
+#define PEOS_WV_MENU_CAN_UNDO  0x10
+#define PEOS_WV_MENU_CAN_REDO  0x20
+#define PEOS_WV_MENU_CAN_CUT   0x40   /* cut, delete */
+#define PEOS_WV_MENU_CAN_COPY  0x80
+#define PEOS_WV_MENU_CAN_PASTE 0x100
 
 #define PEOS_WV_STATE_LOADING     0x1
 #define PEOS_WV_STATE_CAN_BACK    0x2
