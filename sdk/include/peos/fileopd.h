@@ -30,12 +30,14 @@ extern "C" {
 
 #include <stdint.h>
 
+#include "peos/fs_abi.h"
+
 #define FILEOP_SERVICE_NAME "fileop"
-#define FILEOP_MAGIC 0x31504F46u      /* "FOP1" */
+#define FILEOP_MAGIC 0x32504F46u      /* "FOP2" (FOP1: paths of 256 bytes) */
 #define FILEOP_JOBS_MAX 16u           /* in the queue, the running ones included */
 #define FILEOP_SHOWN 4u               /* jobs in a status (the first ones) */
 #define FILEOP_SOURCES_MAX 1024u      /* paths in one job */
-#define FILEOP_PATH_MAX 256u
+#define FILEOP_PATH_MAX PEOS_PATH_MAX
 #define FILEOP_NAME_MAX 48u
 #define FILEOP_DIR_MAX 128u
 #define FILEOP_SKIPPED_MAX 4u

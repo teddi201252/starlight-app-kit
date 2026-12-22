@@ -23,7 +23,9 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 
-#define PEOS_TRASH_PATH 256u
+#include "peos/fs_abi.h"
+
+#define PEOS_TRASH_PATH PEOS_PATH_MAX
 #define PEOS_TRASH_NAME 128u
 #define PEOS_TRASH_DIR ".trash"
 

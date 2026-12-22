@@ -20,6 +20,8 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 
+#include "peos/fs_abi.h"
+
 typedef enum { PEOS_FILEOP_COPY = 0, PEOS_FILEOP_MOVE = 1 } peos_fileop_kind_t;
 
 enum {
@@ -40,7 +42,7 @@ typedef enum {
     PEOS_FILEOP_ERR_REMOVE,       /* moved by copying, but the original stayed */
 } peos_fileop_error_t;
 
-#define PEOS_FILEOP_PATH 256u
+#define PEOS_FILEOP_PATH PEOS_PATH_MAX
 #define PEOS_FILEOP_DEPTH 24u
 
 typedef struct peos_fileop peos_fileop_t;

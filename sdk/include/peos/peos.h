@@ -501,7 +501,6 @@ void *peos_memcpy(void *dst, const void *src, size_t n);
 #define PEOS_FD_NONBLOCK_BIT (1ull << 63)
 
 #define PEOS_RMDIR_RECURSIVE 0x1u
-#define PEOS_PATH_MAX 1024u
 
 // mmap prot flags
 #define PEOS_PROT_READ   (1u << 0)

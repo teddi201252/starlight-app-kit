@@ -24,6 +24,12 @@
 #ifndef PEOS_FS_ABI_H
 #define PEOS_FS_ABI_H
 
+/* The longest path the system takes and gives, its NUL included: made
+ * absolute, as it is given and wherever a link leads. A longer one is an
+ * error (PEOS_FS_ENAMETOOLONG where the call says why), never cut. One name
+ * in it is at most 255 bytes. 256 until 2026-12-22. */
+#define PEOS_PATH_MAX 1024u
+
 /* peos_stat_t.kind */
 #define PEOS_STAT_FILE 0u   /* a regular file */
 #define PEOS_STAT_DIR  1u   /* a folder (is_dir is 1 too) */
@@ -44,8 +50,7 @@
 #define PEOS_FS_ENAMETOOLONG (-9)   /* a path or a target too long */
 
 #define PEOS_LINK_MAX_HOPS 40u
-/* The longest target a link may hold (a path the system resolves is at most
- * 255 bytes; XFS keeps up to 1024). */
+/* The longest target a link may hold (XFS keeps up to 1024). */
 #define PEOS_LINK_TARGET_MAX 1023u
 
 /* peos_readdir: or'ed into out_len, links come as "name/@" (a folder is

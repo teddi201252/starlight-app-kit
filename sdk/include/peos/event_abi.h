@@ -98,7 +98,7 @@ typedef struct {
 #define PEOS_SPAWN_ARGV_MAX  8192u   /* argc + envc */
 typedef struct {
     uint64_t path;       /* the program */
-    uint32_t path_len;   /* 1..255 */
+    uint32_t path_len;   /* 1..PEOS_PATH_MAX - 1 (peos/fs_abi.h) */
     uint32_t flags;      /* 0 */
     uint64_t args;       /* argc + envc strings, or 0 */
     uint32_t args_len;
@@ -112,7 +112,7 @@ typedef struct {
      * working folder, resolved as the caller's paths are and within its
      * scope; 0: the caller's. The program's path is the caller's, as given. */
     uint64_t cwd;
-    uint32_t cwd_len;    /* 0..255 */
+    uint32_t cwd_len;    /* 0..PEOS_PATH_MAX - 1 */
     uint32_t reserved2;  /* 0 */
 } peos_spawn_t;
 #define PEOS_SPAWN_SIZE_V1 64u   /* the request before cwd */
