@@ -35,6 +35,11 @@ int peos_png_decode(const uint8_t *data, size_t len, uint32_t max_pixels, uint8_
  * PEOS_PNG_OK, or PEOS_PNG_ERR_TOO_BIG / PEOS_PNG_ERR_MEMORY. */
 int peos_png_encode(const uint8_t *rgba, uint32_t w, uint32_t h, uint8_t **png, size_t *len);
 
+/* The same from w x h pixels 0xAARRGGBB, compressed, without the alpha when
+ * every pixel is opaque: a picture to keep (what is pasted from the
+ * clipboard as a file). */
+int peos_png_encode_argb(const uint32_t *px, uint32_t w, uint32_t h, uint8_t **png, size_t *len);
+
 /* Only the size, from IHDR (the chunks are not all checked). */
 int peos_png_size(const uint8_t *data, size_t len, uint32_t *w, uint32_t *h);
 #ifdef __cplusplus

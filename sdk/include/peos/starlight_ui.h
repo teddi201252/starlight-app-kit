@@ -51,9 +51,9 @@ typedef enum {
     // The clipboard's text (UTF-8), asked with slui_clipboard_request()
     // (SLUI SDK 1.0.9).
     SLUI_EVENT_CLIPBOARD = 20,
-    // Caps+A (copy) or Caps+S (paste), PeOS's clipboard keys, while the
-    // pixels have the keyboard (SLUI SDK 1.0.10), or, in an app without
-    // pixels, while no control has it (SLUI SDK 1.0.13): value
+    // Caps+A (copy) or Caps+S (paste), PeOS's clipboard keys, while no
+    // text field has the keyboard (SLUI SDK 1.0.10; in an app with pixels
+    // also before they are clicked since 1.0.45): value
     // SLUI_CLIP_COPY or SLUI_CLIP_PASTE. The app copies its selection with
     // slui_clipboard_copy, or pastes after slui_clipboard_request (or
     // pastes something of its own: Curiosity, a file). Caps+Z and Caps+Y
@@ -133,6 +133,14 @@ typedef enum {
     // screen changes (a new mode, another scale). Only its size: what a
     // browser's page asks with screen.width. slui_screen_size reads it too.
     SLUI_EVENT_SCREEN = 37,
+    // A picture from the clipboard, asked with slui_clipboard_request_any
+    // (SLUI SDK 1.0.45): value x value2 pixels (slui_clipboard_image has
+    // them), text its name (a file's, "" for none). 0 x 0: it did not come
+    // (no memory, or the app has no "shm" capability).
+    SLUI_EVENT_CLIPBOARD_IMAGE = 38,
+    // What the clipboard holds changed (slui_clipboard_watch, SLUI SDK
+    // 1.0.45): value SLUI_CLIPBOARD_NONE, _TEXT or _IMAGE.
+    SLUI_EVENT_CLIPBOARD_KIND = 39,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -148,7 +156,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 44u
+#define SLUI_SDK_VERSION_PATCH 45u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1391,6 +1399,30 @@ void slui_clipboard_request(void);
 // comes back as SLUI_EVENT_CLIPCMD SLUI_CLIP_PASTE, to ask for and paste
 // ("Paste from the clipboard..." in a menu of the app's, SLUI SDK 1.0.14).
 void slui_clipboard_manager(void);
+
+// Pictures on the clipboard (SLUI SDK 1.0.45). They go through shared
+// memory: the app needs the "shm" capability. A Starlight before it leaves
+// these calls without an answer.
+#define SLUI_CLIPBOARD_IMAGE_MAX (16u * 1024u * 1024u)   // pixels
+// Copies w x h pixels (0xAARRGGBB, not premultiplied; `pitch` pixels from a
+// row to the next, 0: w), with a name for the clipboard manager (a file's;
+// NULL or "": none). The pixels are copied before it returns and handed
+// over at the next events. 0: too large, or no memory.
+int slui_clipboard_copy_image(const uint32_t *px, uint32_t w, uint32_t h, uint32_t pitch, const char *name);
+// Asks for what the clipboard holds, a text (SLUI_EVENT_CLIPBOARD) or a
+// picture (SLUI_EVENT_CLIPBOARD_IMAGE). An app that takes only text asks with
+// slui_clipboard_request: for a picture it gets "" and Starlight tells the
+// user that only text goes there.
+void slui_clipboard_request_any(void);
+// The picture that came: w * h pixels, 0xAARRGGBB, until
+// slui_clipboard_image_release or the next one. NULL when there is none.
+const uint32_t *slui_clipboard_image(uint32_t *w, uint32_t *h);
+void slui_clipboard_image_release(void);
+// What the clipboard holds now, for a Paste that is on or off: on = 1 asks to
+// be told (SLUI_EVENT_CLIPBOARD_KIND, at once and at every change).
+enum { SLUI_CLIPBOARD_NONE = 0, SLUI_CLIPBOARD_TEXT = 1, SLUI_CLIPBOARD_IMAGE = 2 };
+void slui_clipboard_watch(int on);
+uint32_t slui_clipboard_kind(void);
 
 // Game controllers (SLUI SDK 1.0.33): with on = 1 the app gets
 // SLUI_EVENT_GAMEPAD while its window is active (Starlight reads the
