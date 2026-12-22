@@ -26,6 +26,11 @@ int closedir(DIR *dir);
 void rewinddir(DIR *dir);
 int dirfd(DIR *dir);
 DIR *fdopendir(int fd);   /* not supported yet: NULL, ENOTSUP */
+/* the names keep() wants (all of them when it is NULL), in cmp's order, each
+ * malloc'd as their list is: how many, or -1 */
+int scandir(const char *path, struct dirent ***names, int (*keep)(const struct dirent *),
+            int (*cmp)(const struct dirent **, const struct dirent **));
+int alphasort(const struct dirent **a, const struct dirent **b);
 #ifdef __cplusplus
 }
 #endif

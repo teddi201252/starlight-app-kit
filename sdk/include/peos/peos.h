@@ -300,6 +300,9 @@ int64_t peos_symlink(const char *target, size_t target_len, const char *path, si
 // The target of the link at path (not followed), into buf (no NUL): its
 // whole length (copies what fits), or PEOS_FS_* (PEOS_FS_EINVAL: not a link).
 int64_t peos_readlink(const char *path, size_t path_len, char *buf, size_t cap);
+// When the file or folder at path was last written becomes mtime_ns
+// (nanoseconds since 1970; peos/fs_abi.h). 0 or PEOS_FS_*.
+int64_t peos_set_mtime(const char *path, size_t path_len, uint64_t mtime_ns);
 // The absolute path that path leads to, with no ".", ".." or links in it: 1,
 // or 0 (nothing there, links that go round, no room). Two paths are the same
 // file when it is the same for both (PeOS has no file numbers).

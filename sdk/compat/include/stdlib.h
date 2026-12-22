@@ -44,6 +44,7 @@ int setenv(const char *name, const char *value, int overwrite);
 int unsetenv(const char *name);
 int clearenv(void);
 char *secure_getenv(const char *name);
+int getloadavg(double loadavg[], int n);   /* -1: PeOS keeps no load average */
 int rand_r(unsigned int *seed);
 #ifdef __cplusplus
 }

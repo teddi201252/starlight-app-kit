@@ -7,7 +7,8 @@
  * parent's in the child). addchdir_np gives the child its own working
  * folder (peos_spawn's cwd): opens after it and a relative program path are
  * taken from there. The attributes (signals, groups) mean nothing on PeOS
- * and are accepted. posix_spawnp looks in $PATH (/bin when it is not set). */
+ * and are accepted. A script starts the interpreter its "#!" line names, as
+ * from Orbit. posix_spawnp looks in $PATH (/bin when it is not set). */
 #pragma once
 #include <sys/types.h>
 #include <signal.h>

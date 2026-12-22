@@ -14,6 +14,12 @@
  *   peos_readlink(path, buf, cap)     PEOS_SYS_readlink (fs.read, path: r)
  *   peos_stat_ex(path, out, flags)    PEOS_SYS_stat_ex (fs.read, path: r)
  *
+ * peos_set_mtime(path, ns), PEOS_SYS_set_mtime (fs.write, path: w): the time
+ * a file or a folder was last written becomes the one given, as an archive
+ * or a copy wants it; the next write makes it now again. Kept as finely as
+ * the disk can (FAT32: 2 seconds, from 1980; exFAT: a second). Links are
+ * followed. PEOS_FS_ENOTSUP where the disk keeps no times (minix).
+ *
  * Links can be made on XFS and in the live session's RAM (and the live
  * root's tar can carry them); FAT32, exFAT, NTFS and APFS: PEOS_FS_ENOTSUP.
  *
@@ -39,7 +45,7 @@
 /* peos_stat_ex flags */
 #define PEOS_STAT_NOFOLLOW 0x1u   /* the last component itself, not where it leads (lstat) */
 
-/* What symlink, readlink, stat_ex and ftruncate return when they fail (negative). */
+/* What symlink, readlink, stat_ex, ftruncate and set_mtime return when they fail (negative). */
 #define PEOS_FS_EFAIL        (-1)   /* anything else (an I/O error, out of memory) */
 #define PEOS_FS_ENOENT       (-2)   /* a component is not there */
 #define PEOS_FS_ELOOP        (-3)   /* more than PEOS_LINK_MAX_HOPS links */
