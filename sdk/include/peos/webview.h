@@ -66,6 +66,9 @@ typedef struct {
 #define PEOS_WV_SAVE_IMAGE 16u   /* the image of the page's last PEOS_WV_MENU into the file
                                     text (over it, if it is there; with no extension, the
                                     image's kind is added); told as a download */
+#define PEOS_WV_PASTE_IMAGE 17u  /* the clipboard's picture, for the paste that asked
+                                    (PEOS_WV_PASTE): a PNG of v0 bytes in the memory
+                                    attached (peos_webview_paste_image) */
 
 #define PEOS_WV_NAV_BACK    1
 #define PEOS_WV_NAV_FORWARD 2
@@ -92,8 +95,11 @@ typedef struct {
 #define PEOS_WV_STATE     106u   /* v0 PEOS_WV_STATE_*, v1 loaded 0..1000 */
 #define PEOS_WV_CURSOR    107u   /* v0: the pointer's shape (slui_cursor_t) */
 #define PEOS_WV_COPY      108u   /* text: copied, for the clipboard */
-#define PEOS_WV_PASTE     109u   /* a paste: the clipboard's text is wanted
-                                    (PEOS_WV_EVENT SLUI_EVENT_CLIPBOARD) */
+#define PEOS_WV_PASTE     109u   /* v0 0: a paste: what the clipboard holds is wanted (a
+                                    text: PEOS_WV_EVENT SLUI_EVENT_CLIPBOARD; a picture:
+                                    PEOS_WV_PASTE_IMAGE, or nothing). v0 1: the picture
+                                    given went nowhere, only text goes there (Starlight
+                                    says it when the app calls slui_clipboard_request) */
 #define PEOS_WV_OPEN      110u   /* text: an address the page opens in a new one */
 #define PEOS_WV_ASK       111u   /* a permission: v0 the request, v1 PEOS_WV_ASK_*, text the site */
 #define PEOS_WV_DOWNLOAD  112u   /* v0 the download, v1 PEOS_WV_DL_*, v2 KiB received,
@@ -119,6 +125,7 @@ typedef struct {
 #define PEOS_WV_MENU_CAN_CUT   0x40   /* cut, delete */
 #define PEOS_WV_MENU_CAN_COPY  0x80
 #define PEOS_WV_MENU_CAN_PASTE 0x100
+#define PEOS_WV_MENU_PASTE_IMAGE 0x200   /* a picture too (the page may still refuse it) */
 
 #define PEOS_WV_STATE_LOADING     0x1
 #define PEOS_WV_STATE_CAN_BACK    0x2
@@ -166,6 +173,9 @@ int peos_webview_input(peos_webview_t *wv, uint32_t view);
 int peos_webview_resize(peos_webview_t *wv, uint32_t view, uint32_t w, uint32_t h);
 int peos_webview_load(peos_webview_t *wv, uint32_t view, const char *uri);
 int peos_webview_nav(peos_webview_t *wv, uint32_t view, int op);
+/* The clipboard's picture for the page that asked to paste: a PNG, len
+ * bytes (peos_png_encode_argb makes one). */
+int peos_webview_paste_image(peos_webview_t *wv, uint32_t view, const uint8_t *png, size_t len);
 /* A window's event for the page; a pointer's place made the page's: x, y
  * are where the page starts in the window's body. */
 int peos_webview_event(peos_webview_t *wv, uint32_t view, const slui_event_t *ev, int32_t x, int32_t y);

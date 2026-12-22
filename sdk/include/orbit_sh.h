@@ -18,6 +18,11 @@
 // Returns the exit status.
 int orbit_sh_main(int argc, char **argv);
 
+// One of the shell's own commands as a program: /bin/echo, /bin/printf and
+// /bin/test, for who starts a program with no shell (Perl's `echo x`, xargs,
+// find -exec). name is the command, whatever argv[0] says. Its exit status.
+int orbit_sh_command(const char *name, int argc, char **argv);
+
 // Where this program is, for the other Orbits of a pipeline (/bin/orbit
 // when not said; the host's test tool says its own).
 void orbit_sh_set_self(const char *path);
