@@ -300,6 +300,10 @@ int64_t peos_symlink(const char *target, size_t target_len, const char *path, si
 // The target of the link at path (not followed), into buf (no NUL): its
 // whole length (copies what fits), or PEOS_FS_* (PEOS_FS_EINVAL: not a link).
 int64_t peos_readlink(const char *path, size_t path_len, char *buf, size_t cap);
+// The absolute path that path leads to, with no ".", ".." or links in it: 1,
+// or 0 (nothing there, links that go round, no room). Two paths are the same
+// file when it is the same for both (PeOS has no file numbers).
+int peos_real_path(const char *path, char *out, size_t cap);
 uint64_t peos_mkdir(const char *path, size_t len);
 uint64_t peos_unlink(const char *path, size_t len);
 uint64_t peos_rename(const char *oldpath, size_t old_len, const char *newpath, size_t new_len);

@@ -38,6 +38,8 @@ extern "C" {
 #define _SC_PAGESIZE 30
 #define _SC_PAGE_SIZE _SC_PAGESIZE
 #define _SC_CLK_TCK 2
+#define _SC_GETGR_R_SIZE_MAX 69
+#define _SC_GETPW_R_SIZE_MAX 70
 #define _SC_PHYS_PAGES 85
 #define _SC_AVPHYS_PAGES 86
 #define _PC_PATH_MAX 4

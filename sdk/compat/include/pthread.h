@@ -89,6 +89,9 @@ int pthread_attr_getstacksize(const pthread_attr_t *a, size_t *size);
  * address and size; the first thread's is the window it may grow in. */
 int pthread_getattr_np(pthread_t t, pthread_attr_t *a);
 int pthread_attr_getstack(const pthread_attr_t *a, void **addr, size_t *size);
+/* The bytes of that stack that are its guard: 0 where getstack's address
+ * says a stack (PeOS's guard is a hole below it, not a part of it). */
+int pthread_attr_getguardsize(const pthread_attr_t *a, size_t *size);
 /* The new thread runs on this memory (the caller's: not freed with it). */
 int pthread_attr_setstack(pthread_attr_t *a, void *addr, size_t size);
 /* The thread's id in PeOS (peos_thread_suspend and the others). */

@@ -22,6 +22,13 @@ int orbit_sh_main(int argc, char **argv);
 // when not said; the host's test tool says its own).
 void orbit_sh_set_self(const char *path);
 
+// test -ef: are the two paths the same file. The host's test tool has its
+// own (the numbers the host gives its files).
+int orbit_sh_same_file(const char *a, const char *b);
+// A file of the PATH that may be run: every one in PeOS, on the host those
+// with the mark.
+int orbit_sh_can_run(const char *path);
+
 // The Terminal (/bin/orbit with no words): one interpreter for all its
 // lines, so variables, functions and options stay from one line to the
 // next. input_fd is what is typed: a program reading it gets a pipe Orbit
