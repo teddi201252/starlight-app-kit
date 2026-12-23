@@ -10,6 +10,7 @@ extern "C" {
 #include <sys/types.h>
 
 #define O_ACCMODE 0x0003
+#define O_TEXT 0x0000   /* beside the base's O_BINARY: one kind of file */
 #define O_EXCL 0x0080
 #define O_NOCTTY 0x0100
 #define O_NONBLOCK 0x0800

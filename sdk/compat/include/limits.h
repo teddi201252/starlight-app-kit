@@ -9,6 +9,7 @@
 #define PTHREAD_STACK_MIN 16384
 #define HOST_NAME_MAX 64
 #define IOV_MAX 1024
+#define _POSIX_ARG_MAX 4096   /* the least any system gives; PeOS: sysconf(_SC_ARG_MAX) */
 #define PIPE_BUF 4096
 /* the most positional arguments printf takes (%1$d ... %9$d), as musl */
 #define NL_ARGMAX 9

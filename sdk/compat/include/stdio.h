@@ -32,7 +32,7 @@ FILE *freopen(const char *path, const char *mode, FILE *stream);
 void setbuf(FILE *stream, char *buf);
 int setvbuf(FILE *stream, char *buf, int mode, size_t size);
 FILE *tmpfile(void);
-/* No shell on PeOS: popen fails with ENOSYS. */
+/* The line goes to Orbit, /bin/sh (without it: ENOENT). */
 FILE *popen(const char *command, const char *mode);
 int pclose(FILE *stream);
 char *tmpnam(char *s);

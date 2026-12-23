@@ -501,6 +501,7 @@ void *peos_memcpy(void *dst, const void *src, size_t n);
 #define PEOS_O_CREAT 0x1u
 #define PEOS_O_TRUNC 0x2u
 #define PEOS_O_WRITE 0x4u
+#define PEOS_O_NEW   0x8u  // with CREAT: only if the name is not there, not even as a link; of two at once, one makes it
 #define PEOS_FD_NONBLOCK_BIT (1ull << 63)
 
 #define PEOS_RMDIR_RECURSIVE 0x1u

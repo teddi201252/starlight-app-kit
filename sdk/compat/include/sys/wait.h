@@ -30,6 +30,8 @@ typedef enum { P_ALL = 0, P_PID = 1, P_PGID = 2, P_PIDFD = 3 } idtype_t;
 extern "C" {
 #endif
 pid_t waitpid(pid_t pid, int *status, int options);
+struct rusage;
+pid_t wait4(pid_t pid, int *status, int options, struct rusage *usage);   /* usage: zeros */
 pid_t wait(int *status);
 int waitid(idtype_t idtype, int id, siginfo_t *info, int options);
 #ifdef __cplusplus
