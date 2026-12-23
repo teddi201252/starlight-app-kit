@@ -9,7 +9,7 @@
  * per power of two, ~12% resolution). Convert with tsc_hz; it is 0 when the
  * kernel could not determine the TSC frequency. */
 
-#define PEOS_METRICS_ABI_VERSION 6u
+#define PEOS_METRICS_ABI_VERSION 7u
 #define PEOS_METRICS_SYSCALL_SLOTS 128u
 #define PEOS_METRICS_HIST_BUCKETS 256u
 #define PEOS_METRICS_TASKS 16u
@@ -78,6 +78,11 @@ typedef struct {
     uint64_t futex_waits;           /* waits on a word of memory that blocked (wait's address items) */
     uint64_t futex_wakes;           /* wake calls that woke at least one */
     uint64_t threads_live;          /* threads alive now, besides each process's first task */
+    uint64_t prog_starts;           /* programs started */
+    uint64_t prog_reads;            /* ... whose file was read: the others were in memory already */
+    uint64_t progs_kept;            /* programs in memory now, running or not */
+    uint64_t progs_kept_bytes;      /* their code and constants, once each however many run them */
+    uint64_t progs_idle_bytes;      /* ... of those nobody runs: given back as others need the room */
 
     uint64_t syscall_by_id[PEOS_METRICS_SYSCALL_SLOTS];
     uint64_t hist[PEOS_MH_COUNT][PEOS_METRICS_HIST_BUCKETS];
