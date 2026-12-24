@@ -52,8 +52,41 @@
 #define PEOS_FS_ENOTSUP      (-4)   /* the filesystem cannot: no links (FAT32, exFAT, NTFS, APFS); peos_ftruncate of what is not a file on a disk */
 #define PEOS_FS_EEXIST       (-5)   /* the name is taken */
 #define PEOS_FS_EINVAL       (-6)   /* not a link (readlink), a bad argument */
+#define PEOS_FS_EBUSY        (-7)   /* another program's lock is in the way (file_lock) */
 #define PEOS_FS_EACCES       (-8)   /* not allowed: capability, path scope, a read-only disk */
 #define PEOS_FS_ENAMETOOLONG (-9)   /* a path or a target too long */
+
+/*
+ * Locks (peos_file_lock, PEOS_SYS_file_lock, 2026-12-24; no capability: the
+ * descriptor is the right). Programs that share a file agree with them on
+ * who uses which bytes: any number may hold a range shared (to read), one
+ * alone exclusive (to write). Only an agreement: reads and writes never look.
+ *
+ * A lock is of the whole program that takes it, whatever descriptor its
+ * threads use; a new one replaces what the program had on those bytes, and
+ * NONE gives them back. It goes by itself when the open file it was taken
+ * through is closed and when the program ends, also killed; a computer
+ * switched off leaves none. Programs it starts do not hold it.
+ *
+ * Shared wants a descriptor that reads, exclusive one that writes.
+ */
+#define PEOS_LOCK_NONE      0u
+#define PEOS_LOCK_SHARED    1u
+#define PEOS_LOCK_EXCLUSIVE 2u
+/* flags */
+#define PEOS_LOCK_WAIT 0x1u   /* wait for the lock in the way to go (else PEOS_FS_EBUSY at once); two
+                               * programs each waiting for the other wait until one is ended */
+#define PEOS_LOCK_TEST 0x2u   /* take nothing: say what is in the way */
+
+typedef struct {
+    unsigned long long start;
+    unsigned long long len;   /* 0: to the end of the file, however long it gets */
+    unsigned int mode;        /* PEOS_LOCK_* */
+    unsigned int flags;
+    int pid;                  /* out, with start, len and mode: the lock in the way, after PEOS_FS_EBUSY or
+                               * TEST (then mode NONE: nothing is) */
+    unsigned int pad;
+} peos_file_lock_t;
 
 #define PEOS_LINK_MAX_HOPS 40u
 /* The longest target a link may hold (XFS keeps up to 1024). */

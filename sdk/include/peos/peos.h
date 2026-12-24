@@ -221,6 +221,9 @@ int64_t peos_fd_info(uint64_t fd, peos_fd_info_t *out);
  * longer (zeros). The descriptor must be open for writing. 0 or PEOS_FS_*
  * (peos/fs_abi.h): PEOS_FS_ENOTSUP when it is not a file on a disk. */
 int64_t peos_ftruncate(uint64_t fd, uint64_t size);
+/* Some bytes of an open file locked, tested or given back (peos/fs_abi.h):
+ * 0 or PEOS_FS_*, PEOS_FS_EBUSY when another program's lock is in the way. */
+int64_t peos_file_lock(uint64_t fd, peos_file_lock_t *lock);
 /* A second descriptor of the same object, with the same rights. */
 int64_t peos_fd_dup(uint64_t fd);
 /* target becomes a descriptor of fd's object, with fd's rights (its old one

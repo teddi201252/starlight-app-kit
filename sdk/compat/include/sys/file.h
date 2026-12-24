@@ -1,5 +1,5 @@
-/* libpeos-compat: flock. One program per file is the rule on PeOS for now:
- * a lock always succeeds. */
+/* libpeos-compat: flock, on peos_file_lock (peos/fs_abi.h): the lock is of
+ * the program, not of the open file. */
 #pragma once
 
 #define LOCK_SH 1

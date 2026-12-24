@@ -37,7 +37,7 @@ extern "C" {
 #define F_SEAL_SHRINK 0x0002
 #define F_SEAL_GROW 0x0004
 #define F_SEAL_WRITE 0x0008
-/* record locks: PeOS has none, fcntl answers ENOLCK (src/fs.c) */
+/* record locks, on peos_file_lock (peos/fs_abi.h; src/fs.c) */
 #define F_GETLK 5
 #define F_SETLK 6
 #define F_SETLKW 7

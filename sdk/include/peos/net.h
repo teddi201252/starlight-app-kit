@@ -140,6 +140,13 @@ int64_t net_udp_recv(int64_t conn, void *buf, size_t cap, uint8_t src_ip[4], uin
 
 /* -> connection, or a NET_ERR_* value. */
 int64_t net_tcp_connect(const uint8_t ip[4], uint16_t port, uint64_t timeout_ns);
+/* The same without waiting for the other side: net_tcp_connect_start -> an
+ * attempt (a descriptor: PEOS_WAIT_READ is ready when it ended, well or not),
+ * or a NET_ERR_* value. net_tcp_connect_done -> the connection, NET_ERR_AGAIN
+ * while it goes on, or why it failed; after any answer but NET_ERR_AGAIN the
+ * attempt is closed. To give it up: peos_fclose. */
+int64_t net_tcp_connect_start(const uint8_t ip[4], uint16_t port, uint64_t timeout_ns);
+int64_t net_tcp_connect_done(int64_t attempt);
 /* Blocks until all of it is queued. -> len or -1. */
 int64_t net_tcp_send(int64_t conn, const void *buf, size_t len);
 /* -> bytes (at most cap), 0 at the end of the stream, NET_ERR_TIMEOUT, or -1

@@ -25,7 +25,7 @@ extern "C" {
 #define STDOUT_FILENO 1
 #define STDERR_FILENO 2
 #define F_OK 0
-/* lockf: always granted (one program per file for now, as flock) */
+/* lockf: an exclusive record lock, as fcntl's */
 #define F_ULOCK 0
 #define F_LOCK 1
 #define F_TLOCK 2

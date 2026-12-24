@@ -175,6 +175,7 @@ enum {
     PEOS_SYS_thread_resume = 173,    // rdi=thread id -> 0/-1: one suspension undone; it goes on when none is left
     PEOS_SYS_set_mtime = 175,        // rdi=path, rsi=path_len, rdx=nanoseconds since 1970 -> 0 or PEOS_FS_*: when the file was last written, as said here (fs.write; peos/fs_abi.h)
     PEOS_SYS_audio_capture_open = 176, // -> fd: what the computer plays, read as a microphone (audio.capture; peos/mic.h)
+    PEOS_SYS_file_lock = 177,        // rdi=fd, rsi=peos_file_lock_t*, rdx=its size -> 0 or PEOS_FS_*: some bytes of a file locked or given back (peos/fs_abi.h)
     PEOS_SYS_thread_regs = 174,      // rdi=thread id, rsi=peos_thread_regs_t*, rdx=its size -> 0/-1: a suspended thread's user registers
     PEOS_SYS_ftruncate = 170,        // rdi=fd, rsi=size -> 0 or PEOS_FS_*: the open file made that long (fs.write; peos/fs_abi.h)
     PEOS_SYS_fd_info = 169,          // rdi=fd, rsi=peos_fd_info_t*, rdx=its size -> 0 or -1: the caller's own descriptor (peos/event_abi.h)
