@@ -154,6 +154,7 @@ needs one it lacks fails (and the kernel logs `[CAP] denied`).
 | `fileop` | Asking PeOS's file service to copy, move and delete (`peos/fileop.h`). |
 | `time` | Setting the system's clock. |
 | `disks.admin` | Changing disks: tables, partitions, formatting (`peos/disks.h`). |
+| `audio.capture` | Recording the sound the computer plays, every program's (`peos_audio_capture_open`, read as a microphone). |
 | `bluetooth.devices` | Bluetooth devices: search, pair, forget, the radio. |
 | `bluetooth` | Bluetooth adapters' raw packets (bluetoothd only). |
 

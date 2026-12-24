@@ -78,6 +78,7 @@ chiamata che ne vuole una che manca fallisce (e il kernel scrive nel log
 | `fileop` | Chiedere al servizio dei file di PeOS di copiare, spostare ed eliminare (`peos/fileop.h`). |
 | `time` | Impostare l'orologio del sistema. |
 | `disks.admin` | Cambiare i dischi: tabelle, partizioni, formattazione (`peos/disks.h`). |
+| `audio.capture` | Registrare il suono che esce dal computer, di ogni programma (`peos_audio_capture_open`, letto come un microfono). |
 | `bluetooth.devices` | I dispositivi Bluetooth: cercare, associare, dimenticare, la radio. |
 | `bluetooth` | I pacchetti grezzi degli adattatori Bluetooth (solo bluetoothd). |
 

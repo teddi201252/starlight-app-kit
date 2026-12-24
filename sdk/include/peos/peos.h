@@ -411,6 +411,11 @@ int64_t peos_audio_set_output(uint32_t which);
 // stereo frames (peos_fread waits for 10 ms, peos_fread_nb does not), waited
 // on with PEOS_WAIT_READ; or -1 (no right, no such microphone).
 int64_t peos_mic_open(uint32_t which);
+// What the computer plays (every program's sound mixed, before the volume:
+// needs "audio.capture"): a descriptor read as a microphone's (48 kHz S16
+// stereo frames, PEOS_WAIT_READ). Nothing comes while nothing plays: a
+// recorder puts the silence itself, by the clock. -1: no right, no sound card.
+int64_t peos_audio_capture_open(void);
 // The game controllers (peos/gamepad.h; needs "gamepad"): a descriptor that
 // reads whole peos_gamepad_record_t (the controllers there, then every
 // change), takes peos_gamepad_cmd_t (vibration) and is waited on with

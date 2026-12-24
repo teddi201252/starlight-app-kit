@@ -40,6 +40,7 @@ static const struct {
     { "screen.capture", PEOS_CAP_SCREEN_CAPTURE },
     { "camera", PEOS_CAP_CAMERA },
     { "disks.admin", PEOS_CAP_DISKS_ADMIN },
+    { "audio.capture", PEOS_CAP_AUDIO_CAPTURE },
 };
 
 /* Returns 1 and sets *out when [name, name+len) is a known capability. */

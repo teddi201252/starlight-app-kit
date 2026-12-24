@@ -15,7 +15,7 @@ exec=./app.bin
 args=
 # Rights the app may use, comma separated: fs.read, fs.write, network,
 # net.listen, audio, microphone, camera, gamepad, gpu, jit, process, shm,
-# fileop, screen.capture, display, input, mount, disks.admin, power, time,
+# fileop, screen.capture, display, input, mount, disks.admin, audio.capture, power, time,
 # install, manage, debug, service, nic, bluetooth, bluetooth.devices
 # (what each allows: https://peoverse.com/en/developer/guides/app-ini.html).
 # Omitted = fs.read only.
