@@ -23,7 +23,7 @@ void *peos_memalign(size_t align, size_t size);
 typedef struct {
     size_t arenas, arena_bytes;     /* arenas mapped */
     size_t released_bytes;          /* of them, pages given back (peos_mrelease) */
-    size_t big_blocks, big_bytes;   /* blocks of their own mapping */
+    size_t big_blocks, big_bytes;   /* blocks of their own mapping (the bytes: with the one kept spare) */
     size_t free_blocks, free_bytes; /* free in the arenas (given back pages included) */
 } peos_alloc_stats_t;
 void peos_alloc_stats(peos_alloc_stats_t *out);
