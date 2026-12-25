@@ -58,7 +58,9 @@ typedef struct {
 #define PEOS_WV_FIND        9u   /* text: what to find; v0 PEOS_WV_FIND_* */
 #define PEOS_WV_ZOOM       10u   /* v0: the zoom in percent (100: none) */
 #define PEOS_WV_PDF        11u   /* text: the file to save the page in as PDF */
-#define PEOS_WV_PERMISSION 12u   /* v0 the request (PEOS_WV_ASK), v1 1 allowed, 0 refused */
+#define PEOS_WV_PERMISSION 12u   /* v0 the request (PEOS_WV_ASK), v1 1 allowed, 0 refused;
+                                    PEOS_WV_ASK_SCREEN allowed: v2 the shared memory with
+                                    the pictures (peos_wv_screen_t), text its name */
 #define PEOS_WV_SET        13u   /* v0 PEOS_WV_SET_*, text the value */
 #define PEOS_WV_FORGET     14u   /* the sites' data (cookies, storage, cache): text an origin, "" all */
 #define PEOS_WV_EDIT       15u   /* v0 PEOS_WV_EDIT_*: the page's editor does it (cut, copy,
@@ -69,6 +71,8 @@ typedef struct {
 #define PEOS_WV_PASTE_IMAGE 17u  /* the clipboard's picture, for the paste that asked
                                     (PEOS_WV_PASTE): a PNG of v0 bytes in the memory
                                     attached (peos_webview_paste_image) */
+
+#define PEOS_WV_STOP_CAPTURE 18u /* v0 PEOS_WV_CAPTURE_*: the page's tracks of those end */
 
 #define PEOS_WV_NAV_BACK    1
 #define PEOS_WV_NAV_FORWARD 2
@@ -116,6 +120,12 @@ typedef struct {
                                     there; text "link\nimage\ntext chosen" ("" none; an
                                     address too long to tell: "", its flag set) */
 
+#define PEOS_WV_CAPTURE   120u   /* v0 PEOS_WV_CAPTURE_*: what the page holds now */
+
+#define PEOS_WV_CAPTURE_MICROPHONE 0x1
+#define PEOS_WV_CAPTURE_CAMERA     0x2
+#define PEOS_WV_CAPTURE_SCREEN     0x4
+
 #define PEOS_WV_MENU_LINK      0x01
 #define PEOS_WV_MENU_IMAGE     0x02
 #define PEOS_WV_MENU_SELECTION 0x04   /* on the text chosen */
@@ -136,6 +146,7 @@ typedef struct {
 #define PEOS_WV_ASK_MICROPHONE    2
 #define PEOS_WV_ASK_CAMERA        3
 #define PEOS_WV_ASK_LOCATION      4
+#define PEOS_WV_ASK_SCREEN        5
 /* PEOS_WV_ASK: v0 the question's number (PEOS_WV_PERMISSION answers it),
  * v1 PEOS_WV_ASK_*, v2 1 when the camera is asked with the microphone;
  * text the site's origin */
@@ -144,6 +155,31 @@ typedef struct {
 #define PEOS_WV_DL_PROGRESS 2
 #define PEOS_WV_DL_DONE     3
 #define PEOS_WV_DL_FAILED   4
+
+/* ---- the screen a page shares ---- */
+/* The pictures of what the user chose (PEOS_WV_ASK_SCREEN), from the app to
+ * the page's process: a shared memory of the app's (peos_shm_create, allowed
+ * to peos_webview_pid), this header in its first PEOS_WV_SCREEN_HEADER bytes,
+ * then the slots. The app writes a picture in a slot that is neither `ready`
+ * nor `reading`, then sets ready; the page's process sets reading to the
+ * ready slot, looks that it is still the ready one, reads it, sets it to 0.
+ * One reader takes a picture at a time (the readers of a page share it). */
+#define PEOS_WV_SCREEN_MAGIC  0x52435357u   /* "WSCR" */
+#define PEOS_WV_SCREEN_HEADER 4096u
+#define PEOS_WV_SCREEN_SLOTS  3u
+typedef struct {
+    uint32_t magic;               /* PEOS_WV_SCREEN_MAGIC */
+    uint32_t slot_size;           /* bytes */
+    volatile uint32_t ready;      /* the newest picture's slot + 1 (0: none yet) */
+    volatile uint32_t reading;    /* the slot being read + 1 (0: none) */
+    volatile uint32_t ended;      /* no more pictures come */
+    uint32_t reserved[3];
+    struct {
+        volatile uint32_t seq;    /* the picture's number, from 1 */
+        volatile uint32_t width, height;
+        volatile uint32_t stride; /* bytes a row; 0x00RRGGBB a pixel, the top byte not defined */
+    } slot[PEOS_WV_SCREEN_SLOTS];
+} peos_wv_screen_t;
 
 /* ---- the client (libpeos) ---- */
 typedef struct peos_webview peos_webview_t;
@@ -157,6 +193,8 @@ peos_webview_t *peos_webview_open(const char *data_dir);
 void peos_webview_free(peos_webview_t *wv);
 /* To wait on (PEOS_WAIT_READ) beside Starlight's events. */
 int64_t peos_webview_fd(const peos_webview_t *wv);
+/* webview's process, whose children the pages' processes are (peos_shm_allow). */
+int64_t peos_webview_pid(const peos_webview_t *wv);
 /* The next message, without waiting: 1 with *out (and text, NUL-terminated,
  * at most cap bytes with the NUL), 0 none now, -1 webview is gone. A page's
  * memory (PEOS_WV_SURFACE) is mapped before it is told. */
