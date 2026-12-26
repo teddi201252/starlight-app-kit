@@ -6,12 +6,13 @@
  *  - the modes Limine found (the firmware's): one of them is chosen for the
  *    next start with "resolution: WxH" in limine.conf.
  * A size smaller than the screen needs none of this: Starlight draws at
- * that size and enlarges it (/system/config/display.cfg, width= height=). */
+ * that size and enlarges it (or the display does, PEOS_FB_MODES_SCALER) (/system/config/display.cfg, width= height=). */
 #pragma once
 #include <stdint.h>
 
 #define PEOS_FB_MODES_MAX 48u
 #define PEOS_FB_MODES_LIVE 0x1u   /* the driver changes the mode now (up to max_w x max_h) */
+#define PEOS_FB_MODES_SCALER 0x2u /* a mode smaller than the screen is taken now, enlarged by the display itself */
 
 typedef struct {
     uint16_t w, h;

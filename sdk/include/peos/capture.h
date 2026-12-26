@@ -7,7 +7,7 @@
 // slui_capture_*); the layouts are here for whoever reads them directly.
 #include <stdint.h>
 
-#define PEOS_CAPTURE_KIND_SCREEN 0u   // the whole screen, as composed (no pointer)
+#define PEOS_CAPTURE_KIND_SCREEN 0u   // the whole screen, the pointer on it
 #define PEOS_CAPTURE_KIND_WINDOW 1u   // one window's inside: title bar and body
 
 // A source's flags (peos_caplist_entry_t.flags).
