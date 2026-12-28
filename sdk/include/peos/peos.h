@@ -306,6 +306,9 @@ int64_t peos_readlink(const char *path, size_t path_len, char *buf, size_t cap);
 // When the file or folder at path was last written becomes mtime_ns
 // (nanoseconds since 1970; peos/fs_abi.h). 0 or PEOS_FS_*.
 int64_t peos_set_mtime(const char *path, size_t path_len, uint64_t mtime_ns);
+/* What was written so far is on the disks, out of their own caches: it stays
+ * even if the power goes now. 0, or -1 (fs.write). */
+int64_t peos_disk_sync(void);
 // The absolute path that path leads to, with no ".", ".." or links in it: 1,
 // or 0 (nothing there, links that go round, no room). Two paths are the same
 // file when it is the same for both (PeOS has no file numbers).

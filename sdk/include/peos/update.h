@@ -6,7 +6,7 @@
  *     {"format": 1, "version": "0.14.0", "date": "2026-11-10",
  *      "min_peos": "0.13.1", "notes": "https://...",
  *      "package": "https://.../peos-0.14.0-update.tar.gz",
- *      "size": 12687277, "sha256": "<hex>"}
+ *      "size": 12687277, "unpacked": 41000000, "sha256": "<hex>"}
  *
  *   the package's manifest (and manifest.sig), a line each:
  *     peos-update 1 / version 0.14.0 / min_peos 0.13.1 / date 2026-11-10
@@ -39,6 +39,7 @@ typedef struct {
     char notes[256];
     char package[256];
     uint64_t size;
+    uint64_t unpacked;          /* the bytes of the files in it (0: not said) */
     uint8_t sha256[32];
 } update_latest_t;
 
@@ -88,10 +89,16 @@ int update_applies(const char *installed, const char *version, const char *min_p
  * Every step is a rename or a copy whose being done shows on the disk, so
  * a power cut anywhere is taken up again at the next boot:
  *   a root file:  <root>/p -> <work>/rollback/root/p, then <work>/new/root/p -> <root>/p
+ *                 (a cut inside a rename leaves the file under both names)
+ *   the user's:   a theme, a wallpaper, a setting's file they changed since
+ *                 the installed version put it: left, the new one goes to
+ *                 <work>/own/root/p and away
  *   gone files:   <root>/p -> <work>/rollback/root/p
- *   the kernel:   copied to <esp>/kernel.new, kernel.elf -> kernel-prev.elf,
- *                 kernel.new -> kernel.elf (its SHA-256 says how far it got)
- *   other EFI files (Limine, fw/): replaced only if they changed; not undone
+ *   the kernel:   copied beside, kernel.elf copied to kernel-prev.elf, then
+ *                 the new one over kernel.elf in one write
+ *   other EFI files (Limine, fw/): the same way, only if they changed; not undone
+ *                 (a new kernel that does not reach init in two starts is left
+ *                 by the loader for the "previous" entry: UPDATE_TRIAL_FILE)
  *   limine.conf:  an entry "previous" once (kernel-prev.elf, starting
  *                 /bin/peupdate rollback), and a menu while on trial
  *                 (timeout 0 <-> 5, in place)
@@ -106,11 +113,16 @@ int update_applies(const char *installed, const char *version, const char *min_p
 #define UPDATE_TRIAL_BOOTS 3
 #define UPDATE_WORK "/.update"
 #define UPDATE_ESP_MOUNT "/esp"
+/* On the EFI partition while an update is on trial: the starts left, a digit
+ * (tools/applesetos/applesetos.c lowers it; at 0 the version before starts). */
+#define UPDATE_TRIAL_FILE "EFI/BOOT/TRIAL"
+#define UPDATE_TRIAL_STARTS "2"
 
 typedef struct {
     void *user;
     int (*exists)(void *u, const char *path);                         /* 1 yes, 0 no */
     int (*rename)(void *u, const char *from, const char *to);         /* 0; never over another */
+    int (*replace)(void *u, const char *from, const char *to);        /* EFI: from over to, in one write: 0 */
     int (*mkdir_p)(void *u, const char *path);                        /* 0 */
     int (*remove)(void *u, const char *path);                         /* a file: 0, or 0 if not there */
     int (*rmtree)(void *u, const char *path);                         /* a folder and all in it: 0 */
@@ -119,6 +131,7 @@ typedef struct {
     int (*read)(void *u, const char *path, char *buf, size_t cap, size_t *len);   /* 0 */
     int (*write)(void *u, const char *path, const void *data, size_t len);        /* a new file: 0 */
     int (*patch)(void *u, const char *path, size_t off, const void *data, size_t len); /* in place: 0 */
+    int (*sync)(void *u);                                             /* what was written stays, whatever happens (or NULL) */
 } update_fs_t;
 
 typedef struct {
@@ -153,6 +166,8 @@ int update_apply(update_ctx_t *c, const update_manifest_t *new_m, const update_m
 /* The desktop ran: the update is kept, the copies of safety go. 0. */
 int update_confirm(update_ctx_t *c);
 int update_rollback(update_ctx_t *c, const update_manifest_t *new_m, const update_manifest_t *old_m);
+/* The machine starts PeOS as always: no trial, no menu, the first entry. 0. */
+int update_start_normal(update_ctx_t *c);
 
 /* limine.conf with the entry "previous" added (if it is not there): the
  * first entry again, kernel-prev.elf and run=/bin/peupdate runarg=rollback.
