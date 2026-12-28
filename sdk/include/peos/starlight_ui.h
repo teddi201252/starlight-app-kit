@@ -6,6 +6,7 @@
 #include "peos/event_abi.h"
 #include "peos/gamepad.h"
 #include "peos/capture.h"
+#include "peos/shortcuts.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -31,7 +32,8 @@ typedef enum {
     // It comes once the app has said hello, and on every resize.
     SLUI_EVENT_RESIZE = 15,
     // The user chose another language: text is its code ("it", "en").
-    // slui_text and slui_resource already answer in it: draw again.
+    // slui_text and slui_resource already answer in it: draw again. value 1:
+    // the shortcuts changed (slui_shortcut), not the language.
     SLUI_EVENT_LANGUAGE = 16,
     // The surface asked with slui_pixels_open is ready: value x value2
     // pixels (0 x 0: Starlight had no room for it).
@@ -156,7 +158,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 46u
+#define SLUI_SDK_VERSION_PATCH 47u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1539,6 +1541,14 @@ int slui_wait_event(slui_event_t *out, uint32_t timeout_ms);
 // chose, from its bundle's resources/<language>/String.lang (peos/lang.h for
 // the format), then from resources/en/, then the key itself.
 const char *slui_text(const char *key);
+// The system's shortcuts are PeOS's own (Caps+A) or the regular ones (Ctrl+C):
+// the user chooses in Settings, and the app gets the same SLUI_EVENT_CLIPCMD
+// either way. The name to show beside a menu's entry, "Caps+A" or "Ctrl+C"
+// (PEOS_SHORTCUT_COPY, _CUT, _PASTE, _UNDO, _REDO: peos/shortcuts.h). A
+// sentence that names a key can have a second form, "key@classic=text" in
+// String.lang: slui_text takes it with the regular shortcuts (SLUI SDK 1.0.47).
+const char *slui_shortcut(peos_shortcut_t which);
+uint8_t slui_shortcuts_classic(void);
 // The singular or plural: key.one when n is 1, else key.other.
 const char *slui_text_n(const char *key, uint32_t n);
 // A file of the bundle in the chosen language: resources/<language>/name,

@@ -350,13 +350,26 @@ void slui_clipboard_request(void);             // the text comes as SLUI_EVENT_C
 ```
 
 In PeOS one copies with **Caps+A** and pastes with **Caps+S** (Caps held
-like one more modifier). SLUI's own text fields do it by themselves; on
+like one more modifier), or with **Ctrl+C** and **Ctrl+V** when the user
+chose the regular shortcuts (SDK 1.0.47): your app gets the same events
+either way. SLUI's own text fields do it by themselves; on
 your pixels the keys come as `SLUI_EVENT_CLIPCMD`, `value` `SLUI_CLIP_COPY`
 or `SLUI_CLIP_PASTE`, and in an app without pixels too while no field has
 the keyboard (SDK 1.0.13: Curiosity copies and pastes files with them):
 copy what is selected with `slui_clipboard_copy`, or ask with
 `slui_clipboard_request` and paste what `SLUI_EVENT_CLIPBOARD` brings, or
-something of your own. Do not bind Ctrl+C and Ctrl+V: they are not PeOS's.
+something of your own. Do not bind Ctrl+C, X, V, Z and Y yourself: with the
+regular shortcuts the key comes too, and the thing would be done twice.
+
+```c
+const char *slui_shortcut(peos_shortcut_t which);  // "Caps+A" or "Ctrl+C": PEOS_SHORTCUT_COPY, _CUT, _PASTE, _UNDO, _REDO
+uint8_t slui_shortcuts_classic(void);              // 1: the regular ones
+```
+
+Show a menu's keys with `slui_shortcut`. A sentence that names a key has a
+second form in `String.lang`, `key@classic=text`: `slui_text` takes it with
+the regular shortcuts. `SLUI_EVENT_LANGUAGE` with `value` 1 says they
+changed: draw again.
 
 **Caps+Z** undoes and **Caps+Y** redoes (SDK 1.0.14). SLUI's text fields
 keep their own history and have a right-click menu (undo, redo, cut, copy,

@@ -95,14 +95,27 @@ void slui_clipboard_request(void);             // the text comes as SLUI_EVENT_C
 ```
 
 In PeOS si copia con **Caps+A** e si incolla con **Caps+S** (Caps tenuto giù
-come un modificatore in più). I campi di testo di SLUI lo fanno da soli; sui
+come un modificatore in più), oppure con **Ctrl+C** e **Ctrl+V** se l'utente
+ha scelto le scorciatoie classiche (SDK 1.0.47): la tua app riceve gli stessi
+eventi nei due casi. I campi di testo di SLUI lo fanno da soli; sui
 tuoi pixel i tasti arrivano come `SLUI_EVENT_CLIPCMD`, `value`
 `SLUI_CLIP_COPY` o `SLUI_CLIP_PASTE`, e così anche in un'app senza pixel
 mentre nessun campo ha la tastiera (SDK 1.0.13: Curiosity ci copia e incolla
 i file): copia quello che è selezionato con `slui_clipboard_copy`, oppure
 chiedi con `slui_clipboard_request` e incolla quello che porta
-`SLUI_EVENT_CLIPBOARD`, o qualcosa di tuo. Non usare Ctrl+C e Ctrl+V: non
-sono di PeOS.
+`SLUI_EVENT_CLIPBOARD`, o qualcosa di tuo. Non gestire da solo Ctrl+C, X, V,
+Z e Y: con le scorciatoie classiche arriva anche il tasto, e la cosa si
+farebbe due volte.
+
+```c
+const char *slui_shortcut(peos_shortcut_t which);  // "Caps+A" or "Ctrl+C": PEOS_SHORTCUT_COPY, _CUT, _PASTE, _UNDO, _REDO
+uint8_t slui_shortcuts_classic(void);              // 1: the regular ones
+```
+
+I tasti di un menu si scrivono con `slui_shortcut`. Una frase che nomina un
+tasto ha una seconda forma in `String.lang`, `chiave@classic=testo`:
+`slui_text` prende quella con le scorciatoie classiche. `SLUI_EVENT_LANGUAGE`
+con `value` 1 dice che sono cambiate: ridisegna.
 
 **Caps+Z** annulla e **Caps+Y** ripete (SDK 1.0.14). I campi di testo di SLUI
 tengono la loro storia e hanno un menu del tasto destro (annulla, ripeti,

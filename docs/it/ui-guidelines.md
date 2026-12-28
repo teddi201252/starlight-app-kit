@@ -6,7 +6,8 @@ le app di sistema; le segue anche un'app su PeStore.
 
 ## Scorciatoie
 
-Un solo modo per ogni cosa:
+Un solo modo per ogni cosa. L'utente sceglie in Impostazioni le scorciatoie
+di PeOS (Caps) o quelle classiche (Ctrl+C); la tabella ha quelle di PeOS:
 
 | Tasti | Cosa fanno |
 |---|---|
@@ -18,7 +19,9 @@ Un solo modo per ogni cosa:
 | Canc | Toglie quello che è scelto (nel cestino, quando c'è). |
 | F2 | Rinomina quello che è scelto. |
 
-Non aggiungere Ctrl+C, Ctrl+V o Ctrl+X nei campi: gli appunti sono su Caps.
+Non aggiungere da solo Ctrl+C, Ctrl+V o Ctrl+X: chi li vuole li accende per
+tutte le app, e la tua riceve gli stessi eventi. I tasti di un menu si
+scrivono con `slui_shortcut`, così sono quelli scelti.
 I campi di testo della SLUI SDK fanno già tutto questo; la tua app riceve i
 tasti degli appunti come `SLUI_EVENT_CLIPCMD` per quello che disegna da
 sola.

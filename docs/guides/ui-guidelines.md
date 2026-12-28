@@ -6,7 +6,8 @@ on PeStore follows them too.
 
 ## Shortcuts
 
-One way for each thing:
+One way for each thing. The user chooses PeOS's shortcuts (Caps) or the
+regular ones (Ctrl+C) in Settings; the table has PeOS's:
 
 | Keys | What they do |
 |---|---|
@@ -18,7 +19,9 @@ One way for each thing:
 | Delete | Removes what is chosen (to the bin when there is one). |
 | F2 | Renames what is chosen. |
 
-Do not add Ctrl+C, Ctrl+V or Ctrl+X in fields: the clipboard is Caps. The
+Do not add Ctrl+C, Ctrl+V or Ctrl+X yourself: who wants them turns them on
+for every app, and yours gets the same events. Show a menu's keys with
+`slui_shortcut`, so they are the chosen ones. The
 text fields of the SLUI SDK already do all of this; your app gets the
 clipboard keys as `SLUI_EVENT_CLIPCMD` for what it draws itself.
 
