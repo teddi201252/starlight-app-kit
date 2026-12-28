@@ -53,7 +53,8 @@ def read_ini(path: pathlib.Path) -> tuple[dict, dict]:
             continue
         if "=" in line:
             k, v = line.split("=", 1)
-            (res if cur == "resources" else main)[k.strip()] = v.strip()
+            if cur is None or cur == "resources":   # [widget NAME] has a title and capabilities of its own
+                (res if cur else main)[k.strip()] = v.strip()
     return main, res
 
 
@@ -165,6 +166,7 @@ def main() -> int:
         "news": {lang: texts[lang].get("store.news", "") for lang in ("it", "en")},
         "capabilities": caps,
         "min_peos": args.min_peos or ini.get("min_peos", "0.14.0"),
+        "widgets": sum(1 for l in ini_path.read_text(encoding="utf-8").splitlines() if re.match(r"\s*\[widget\s", l)),
         "date": datetime.date.today().isoformat(),
         "bundle": bundle,
         "size": args.tar.stat().st_size,

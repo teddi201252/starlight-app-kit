@@ -156,7 +156,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 45u
+#define SLUI_SDK_VERSION_PATCH 46u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1580,6 +1580,10 @@ void slui_open_app_bundle(const char *bundle_path);
 // Opens the app of bundle_path (started if it is not) and gives it file to
 // open, as SLUI_EVENT_OPEN_FILE (SLUI SDK 1.0.12).
 void slui_open_file_with(const char *bundle_path, const char *file);
+// In a widget (peos/slui_widget.h, SLUI SDK 1.0.46): what the app is given
+// to open, as SLUI_EVENT_OPEN_FILE, when the widget is clicked where it has
+// no control ("" only the app). Said again when it changes.
+void slui_widget_opens(const char *file);
 // Work not saved (SLUI SDK 1.0.18): while on, closing the window does not
 // end the app but sends it SLUI_EVENT_CLOSE_REQUEST. Sent to Starlight only
 // when it changes: call it after every change of the app's "dirty" state.

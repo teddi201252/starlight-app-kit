@@ -40,7 +40,7 @@ DIST_RES_FILES := $(patsubst $(APP_RES_ROOT)/%,$(DIST_DIR)/resources/%,$(APP_RES
 
 help:
 	@echo "Starlight App Kit (standalone-first)"
-	@echo "  make scaffold APP_NAME='My App' APP_ID=myapp [TEMPLATE=sdl3|gl]"
+	@echo "  make scaffold APP_NAME='My App' APP_ID=myapp [TEMPLATE=sdl3|gl] [WIDGET=1]"
 	@echo "  make build APP_ID=myapp                     # standalone: dist/myapp.app"
 	@echo "  make package APP_ID=myapp                   # alias of build"
 	@echo "  make serve APP_ID=myapp [PORT=8000]          # serve it: in PeOS, appget <url> installs it"
@@ -59,7 +59,7 @@ check-env:
 
 TEMPLATE ?= slui
 scaffold:
-	python3 scripts/new_app.py --name "$(APP_NAME)" --id "$(APP_ID)" --template "$(TEMPLATE)"
+	python3 scripts/new_app.py --name "$(APP_NAME)" --id "$(APP_ID)" --template "$(TEMPLATE)" $(if $(WIDGET),--widget)
 
 # Every resources/<language>/String.lang has the keys and %-values of the
 # English one, and the keys the code asks for exist.

@@ -1,0 +1,15 @@
+title=World Clock
+widget.city=Another city's time
+city.rome=Rome
+city.london=London
+city.newyork=New York
+city.losangeles=Los Angeles
+city.saopaulo=São Paulo
+city.dubai=Dubai
+city.tokyo=Tokyo
+city.sydney=Sydney
+yesterday=yesterday
+today=today
+tomorrow=tomorrow
+store.summary=The time in eight cities, on the desktop too
+store.description=A window with eight cities, and a widget for the one you choose.

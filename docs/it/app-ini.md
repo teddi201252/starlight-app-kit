@@ -42,6 +42,9 @@ min_height=420
 icon=./resources/icon.png
 ```
 
+Una sezione `[widget NOME]` dà all'app un widget per il desktop (PeOS 1.0.0):
+vedi [la guida](guides/widgets.md).
+
 Un manifest con una capability sconosciuta o un `paths` scritto male viene
 rifiutato: l'app non compare (vedi [risoluzione dei problemi](troubleshooting.md)).
 

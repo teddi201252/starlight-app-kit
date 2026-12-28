@@ -64,8 +64,12 @@ def main() -> int:
     parser.add_argument("--fixed-size", action="store_true", help="The window cannot be resized")
     parser.add_argument("--template", choices=["slui", *PORT_TEMPLATES], default="slui",
                         help="slui (default: the SLUI SDK), sdl3 or gl (CMake and the ports SDK)")
+    parser.add_argument("--widget", action="store_true",
+                        help="with a widget for the desktop too (slui only; docs/guides/widgets.md)")
     parser.add_argument("--force", action="store_true", help="Overwrite if project exists")
     args = parser.parse_args()
+    if args.widget and args.template != "slui":
+        raise SystemExit("--widget: with the slui template only")
     if args.width < 200 or args.height < 150:
         raise SystemExit("--width/--height: at least 200 x 150")
 
@@ -100,11 +104,19 @@ def main() -> int:
         "WIDTH": str(args.width),
         "HEIGHT": str(args.height),
         "SIZE_LIMITS": limits,
+        "WIDGET_INCLUDE": '#include "peos/slui_widget.h"\n' if args.widget else "",
+        "WIDGET_DECL": "_Noreturn void widget_main(const slui_widget_t *w);   // widget.c\n\n" if args.widget else "",
+        "WIDGET_START": ("    slui_widget_t w;\n    if (slui_widget_args(argc, argv, &w)) widget_main(&w);   // on the desktop\n"
+                         if args.widget else "    (void)argc;\n    (void)argv;\n"),
+        "WIDGET_SECTION": ("# On the desktop (docs/guides/widgets.md)\n[widget main]\n" + f"title={app_name}\n"
+                           "sizes=medium, small\nsurface=raised\ncapabilities=fs.read\n\n" if args.widget else ""),
     }
 
     if args.template == "slui":
         (src_dir / "main.c").write_text(render_template(TEMPLATES / "main.c.tpl", mapping), encoding="utf-8")
         (bundle_dir / "app.ini").write_text(render_template(TEMPLATES / "app.ini.tpl", mapping), encoding="utf-8")
+        if args.widget:
+            (src_dir / "widget.c").write_text(render_template(TEMPLATES / "widget.c.tpl", mapping), encoding="utf-8")
     else:
         caps, why, shelf = PORT_TEMPLATES[args.template]
         mapping.update({"CAPS": caps, "CAPS_WHY": why, "STORE_CATEGORY": shelf, "MIN_PEOS": ports_sdk_version()})
@@ -119,7 +131,8 @@ def main() -> int:
     for lang in ("en", "it"):
         (resources_dir / lang).mkdir(parents=True, exist_ok=True)
         (resources_dir / lang / "String.lang").write_text(
-            render_template(TEMPLATES / f"String.{lang}.lang.tpl", mapping),
+            render_template(TEMPLATES / f"String.{lang}.lang.tpl", mapping)
+            + (f"\nwidget.main={app_name}\n" if args.widget else ""),
             encoding="utf-8",
         )
 

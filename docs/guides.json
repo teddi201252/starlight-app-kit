@@ -18,6 +18,7 @@
     {"slug": "layout-controls", "section": "slui", "en": "api-reference.md#SLUI: frames and layout|SLUI: controls", "title_en": "Layout and controls"},
     {"slug": "drawing-text", "section": "slui", "en": "api-reference.md#SLUI: drawing|SLUI: text and fonts|SLUI: theme colours", "title_en": "Drawing, text and colours"},
     {"slug": "events", "section": "slui", "en": "api-reference.md#SLUI: events|SLUI: helpers", "title_en": "Events and the keyboard"},
+    {"slug": "widgets", "section": "slui", "en": "guides/widgets.md"},
     {"slug": "languages", "section": "slui", "en": "api-reference.md#Languages"},
     {"slug": "files-time-threads", "section": "libpeos", "en": "api-reference.md#libpeos: files and folders|libpeos: time|libpeos: threads", "title_en": "Files, time and threads"},
     {"slug": "system", "section": "libpeos", "en": "api-reference.md#libpeos: notifications|libpeos: network|libpeos: HTTP and HTTPS|libpeos: disks|libpeos: Wi-Fi|libpeos: themes|libpeos: system information", "title_en": "Network, notifications and the system"},

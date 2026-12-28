@@ -59,6 +59,7 @@ typedef struct {
     char news_it[160], news_en[160];   /* what this version changes ("news", optional) */
     char capabilities[160];     /* "fs.read, fs.write, shm" */
     char min_peos[16];
+    uint64_t widgets;          /* how many it has for the desktop (0: none, or a catalog of before) */
     char date[16];
     char bundle[64];            /* the folder in the tar: <Name>.app */
     uint64_t size;

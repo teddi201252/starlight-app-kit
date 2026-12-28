@@ -7,7 +7,7 @@
 
 #include "peos/peos.h"
 #include "peos/starlight_ui.h"
-
+{{WIDGET_INCLUDE}}
 #include <stdio.h>
 
 #define ID_COUNT 1u
@@ -51,10 +51,8 @@ static void render(const app_state_t *s) {
     slui_end_frame();
 }
 
-int main(int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-
+{{WIDGET_DECL}}int main(int argc, char **argv) {
+{{WIDGET_START}}
     app_state_t state;
     peos_memset(&state, 0, sizeof(state));
     uint8_t dirty = 1u;

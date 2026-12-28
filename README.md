@@ -17,11 +17,13 @@ bundle in `dist/`.
   OpenSSL, zlib, bzip2), for apps made with `--template sdl3` or `gl` and
   for ports of existing programs (`docs/porting.md`)
 - app project generator (`scripts/new_app.py`; `--template slui`, the
-  default, `sdl3` or `gl`)
+  default, `sdl3` or `gl`;
+  `--widget`: with a widget for the desktop)
 - standalone-first Makefile (`Makefile`)
 - source + manifest templates (`templates/`)
 - examples: `soft_ui` (the Soft UI drawing, a resizable window, a dialog, a
-  notification) and `demo_kit` (the classic controls at a fixed size)
+  notification) and `demo_kit` (the classic controls at a fixed size),
+  `world_clock` (a widget for the desktop: `docs/guides/widgets.md`)
 - the guides (`docs/`): your first app inside PeOS (`docs/guides/first-app.md`),
   the API reference, porting, Atlas, the interface guidelines; their order is
   `docs/guides.json`, their Italian version `docs/it/`. They are the pages of

@@ -119,6 +119,9 @@ min_height=420
 icon=./resources/icon.png
 ```
 
+A `[widget NAME]` section gives the app a widget for the desktop (PeOS
+1.0.0): see [the guide](guides/widgets.md).
+
 A manifest with an unknown capability or a malformed `paths` is refused: the
 app does not show up (see [troubleshooting](troubleshooting.md)).
 

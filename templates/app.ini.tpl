@@ -32,5 +32,5 @@ height={{HEIGHT}}
 # resizable=0 keeps it at width x height.
 {{SIZE_LIMITS}}
 
-[resources]
+{{WIDGET_SECTION}}[resources]
 # icon=./resources/icon.png
