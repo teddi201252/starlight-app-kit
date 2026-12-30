@@ -37,6 +37,9 @@ extern "C" {
 typedef enum {
     SLUI_PICK_OPEN = 0,   // an existing file
     SLUI_PICK_SAVE = 1,   // a name in a folder (a file there is replaced only after asking)
+    // A folder: the files are shown, dimmed, and cannot be chosen; with no
+    // row chosen it is the folder shown (slui_picker_open_browse only).
+    SLUI_PICK_FOLDER = 2,
 } slui_pick_mode_t;
 
 typedef enum {
@@ -77,6 +80,22 @@ const char *slui_picker_path_at(const slui_picker_t *p, uint32_t i);
 /* The folder it was in: to start there the next time. */
 const char *slui_picker_dir(const slui_picker_t *p);
 void slui_picker_close(slui_picker_t *p);
+
+/* The middle of the window alone (SLUI SDK 1.0.48): the folder's path, the
+ * places, the rows; no title, no buttons, no veil. For Starlight's window
+ * that gives an app a folder of the user's (slui_ask_folder,
+ * apps/scegli.app; design/scegli-un-file/, "Scegli una cartella per
+ * un'app"), which draws the rest itself. opts: mode (OPEN or FOLDER), kind,
+ * exts, dir. disks: the disks to list, "label\tfolder\n" each. */
+slui_picker_t *slui_picker_open_browse(const slui_picker_opts_t *opts, const char *disks);
+/* Drawn at x, y, w by h; its events with slui_picker_event as always, which
+ * never says CHOSEN: Enter and a double click only go into a folder. */
+void slui_picker_draw_browse(slui_picker_t *p, uint32_t x, uint32_t y, uint32_t w, uint32_t h);
+/* What is chosen now: the row's folder or file, else (FOLDER) the folder
+ * shown, else "". */
+void slui_picker_current(const slui_picker_t *p, char *out, uint32_t cap);
+/* That said to Starlight, which heeds only the program it hosts itself. */
+void slui_pick_at(const char *path);
 
 /* Ids the picker uses for its controls: an app keeps its own below this. */
 #define SLUI_PICKER_ID_BASE 0x7F000000u

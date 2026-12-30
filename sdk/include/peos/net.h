@@ -36,13 +36,13 @@ enum {
     NET_OP_TCP_CONNECT = 2,  /* ip, port, timeout_ms -> connection */
     NET_OP_RESOLVE = 3,      /* name, timeout_ms -> ip */
     NET_OP_CONFIG_GET = 4,   /* -> cfg */
-    NET_OP_CONFIG_SET = 5,   /* cfg (static address; stops DHCP) */
-    NET_OP_DHCP = 6,         /* timeout_ms: get an address now -> cfg */
+    NET_OP_CONFIG_SET = 5,   /* cfg (static address; stops DHCP); needs "network.admin" */
+    NET_OP_DHCP = 6,         /* timeout_ms: a new lease now -> cfg; without "network.admin", as WAIT_ADDRESS */
     NET_OP_PING = 7,         /* ip, timeout_ms -> value = round trip in ns */
     NET_OP_STATS = 8,        /* -> stats */
     NET_OP_CRASH = 9,        /* tests (needs "debug"): netd faults on purpose */
     NET_OP_WAIT_ADDRESS = 10,/* timeout_ms: reply once there is an address (now, if there is) -> cfg */
-    NET_OP_HOSTNAME = 11,    /* name: the computer's name, in DHCP (option 12); a lease again now */
+    NET_OP_HOSTNAME = 11,    /* name: the computer's name, in DHCP (option 12); a lease again now; needs "network.admin" */
     /* More cards at once (docs/multi-netif-plan.md, SLUI SDK 1.0.28). The
      * other operations are about the interface in use (the default route). */
     NET_OP_IF_GET = 12,      /* port = index -> net_if_rep_t (not net_rep_t); NET_ERR past the last */
@@ -85,7 +85,7 @@ enum {
     NET_ERR_UNREACHABLE = -5,/* ARP gave no answer */
     NET_ERR_NOT_FOUND = -6,  /* DNS: no such name */
     NET_ERR_BUSY = -7,       /* netd has no room for another connection */
-    NET_ERR_DENIED = -8,     /* a capability is missing ("debug", "net.listen") */
+    NET_ERR_DENIED = -8,     /* a capability is missing ("debug", "net.listen", "network.admin") */
     NET_ERR_AGAIN = -9,      /* net_tcp_accept: no connection waiting now */
 };
 
@@ -197,6 +197,9 @@ void net_tcp_unlisten(int64_t listener);
 
 int net_resolve(const char *name, uint8_t out_ip[4], uint64_t timeout_ns);
 int net_config_get(peos_netcfg_t *out);
+/* What changes the network for the whole computer needs "network.admin":
+ * net_config_set, net_if_config_set, net_set_hostname (else NET_ERR_DENIED),
+ * and net_dhcp's new lease (else it only waits for an address). */
 int net_config_set(const peos_netcfg_t *cfg);
 int net_dhcp(peos_netcfg_t *out, uint64_t timeout_ns);
 /* Waits (up to timeout_ns) until the card has an address, without asking for

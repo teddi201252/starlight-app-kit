@@ -15,6 +15,7 @@
  *              "summary": {"it": "...", "en": "..."},
  *              "description": {"it": "...", "en": "..."},
  *              "capabilities": ["fs.read", "fs.write", "shm"],
+ *              "paths": ["/starlight/config/lavagna:rw"],
  *              "min_peos": "0.14.0", "date": "2026-11-08",
  *              "bundle": "Lavagna.app", "size": 1887436,
  *              "tar": "apps/lavagna/1.3.0/lavagna.app.tar", "sha256": "<hex>",
@@ -28,6 +29,12 @@
  * catalogs from before the portal). An app's "author_url" is its developer's
  * page on the portal, kept only when it is an https:// address.
  *
+ * "paths" (PeOS 1.0.0, docs/release-1.0.0-plan.md, phase 21): the folders of
+ * the app's app.ini, each with r, w or rw, at most 16 of 95 characters; an
+ * empty array: only its own folder. Without the key (the catalogs of before)
+ * nobody knows, and PeStore says so. The package's app.ini is what Starlight
+ * obeys: at the install it may not ask for more than its entry says.
+ *
  * Unknown keys are skipped: later catalogs may say more. The parsing is pure
  * (tests/host/test_store.c); store_verify uses mbedTLS. */
 #ifndef PEOS_STORE_H
@@ -39,6 +46,8 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 
+#include "peos/path_scope_abi.h"
+
 #define STORE_FORMAT 1
 #define STORE_SHOTS_MAX 6
 
@@ -46,6 +55,20 @@ typedef struct {
     char path[192];
     uint8_t sha256[32];
 } store_file_t;
+
+/* What an app may do: its capabilities and its folders. */
+enum {
+    STORE_PATHS_UNKNOWN = 0,    /* nobody says (a catalog of before 1.0.0) */
+    STORE_PATHS_SAID = 1,       /* paths[]; none: only its own folder */
+    STORE_PATHS_BAD = 2,        /* said, but not in a way this PeOS reads: do not install */
+};
+
+typedef struct {
+    uint64_t caps;              /* PEOS_CAP_* */
+    uint32_t paths_state;       /* STORE_PATHS_* */
+    uint32_t npaths;
+    peos_path_grant_t paths[PEOS_PATH_MAX_GRANTS];
+} store_rights_t;
 
 typedef struct {
     char id[48];
@@ -57,7 +80,8 @@ typedef struct {
     char summary_it[160], summary_en[160];
     char description_it[1024], description_en[1024];
     char news_it[160], news_en[160];   /* what this version changes ("news", optional) */
-    char capabilities[160];     /* "fs.read, fs.write, shm" */
+    char capabilities[480];     /* "fs.read, fs.write, shm", as the catalog has them (every name fits) */
+    store_rights_t rights;      /* the same as a mask (the names this PeOS knows), and the folders */
     char min_peos[16];
     uint64_t widgets;          /* how many it has for the desktop (0: none, or a catalog of before) */
     char date[16];
@@ -82,6 +106,53 @@ typedef struct {
 int store_catalog_parse(const char *json, size_t len, store_catalog_t *out, char *err, size_t errcap);
 void store_catalog_free(store_catalog_t *c);
 const store_app_t *store_catalog_find(const store_catalog_t *c, const char *id);
+
+/* The rights an app.ini asks for, as Starlight reads them (len bytes, no NUL
+ * needed): 0, or -1 with why in err when Starlight would refuse it, or could
+ * read it otherwise than here (a line longer than its buffer). */
+int store_rights_of_ini(const char *ini, size_t len, store_rights_t *out, char *err, size_t errcap);
+/* What `want` has that `base` has not, in *more (paths_state: want's): how
+ * many capabilities and folders. A folder is covered by one above it, but
+ * for the private places a wide grant leaves out (the Wi-Fi's keys...). The
+ * bundle's own folder, read, is always given (bundle: its name, or NULL).
+ * A side whose folders nobody says (STORE_PATHS_UNKNOWN) adds none. */
+uint32_t store_rights_more(const store_rights_t *base, const store_rights_t *want, const char *bundle,
+                           store_rights_t *more);
+/* Whether a package may be installed for a catalog's entry: 0, or -1 with
+ * why in err, starting with STORE_MORE_ERROR, when it asks for more than the
+ * entry says. An entry without folders (UNKNOWN) binds the capabilities only. */
+#define STORE_MORE_ERROR "the app asks for more than its page says"
+int store_rights_check(const store_rights_t *said, const store_rights_t *package, char *err, size_t errcap);
+/* The folders as app.ini writes them ("/a:r,/b:rw"): 0, or -1 when they do
+ * not fit in cap; and back (0, or -1 as store_rights_of_ini). */
+int store_paths_format(const store_rights_t *r, char *out, size_t cap);
+int store_paths_parse(const char *list, store_rights_t *out);
+
+/* A folder in words: which place it is, for the app that asks. */
+typedef enum {
+    STORE_PLACE_OTHER = 0,      /* none of the known ones: say the path */
+    STORE_PLACE_ALL,            /* the whole disk */
+    STORE_PLACE_MEDIA,          /* the sticks, /media1... */
+    STORE_PLACE_OWN,            /* its own settings, /starlight/config/<id> */
+    STORE_PLACE_OWN_APP,        /* its own bundle */
+    STORE_PLACE_CONFIG,         /* the desktop's and the other apps' settings */
+    STORE_PLACE_WEB,            /* Pegasus's data: the sites, the logins */
+    STORE_PLACE_WIFI,           /* the Wi-Fi's keys */
+    STORE_PLACE_BLUETOOTH,      /* the Bluetooth's keys */
+    STORE_PLACE_DOCUMENTS, STORE_PLACE_PICTURES, STORE_PLACE_MUSIC, STORE_PLACE_VIDEOS, STORE_PLACE_DOWNLOADS,
+    STORE_PLACE_RECORDINGS, STORE_PLACE_HOME, STORE_PLACE_TRASH,
+    STORE_PLACE_SYSTEM,         /* PeOS's own files */
+    STORE_PLACE_APPS,           /* the installed apps */
+    STORE_PLACE_COUNT
+} store_place_t;
+/* The place of path; *alarm (may be NULL) is 1 when these rights on it reach
+ * far beyond the app: the whole disk, the keys, the system, the settings of
+ * the others. "documents" for STORE_PLACE_DOCUMENTS, "" for OTHER. */
+store_place_t store_place_of(const char *path, uint32_t rights, const char *id, const char *bundle, int *alarm);
+const char *store_place_name(store_place_t p);
+/* What the grant really allows: its rights, without those whose capability
+ * (fs.read, fs.write) the app has not. */
+uint32_t store_path_rights(const store_rights_t *r, uint32_t i);
 
 /* Versions as "1.10.2": <0, 0, >0 as a is before, the same as, after b. */
 int store_version_cmp(const char *a, const char *b);

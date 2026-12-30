@@ -210,6 +210,12 @@ int64_t peos_random(void *buf, size_t len);
 int64_t peos_path_scope_set(const peos_path_grant_t *grants, size_t count);
 /* Path scope for the next peos_spawnv() child: (own scope narrowed by grants). One-shot. */
 int64_t peos_path_set_spawn_scope(const peos_path_grant_t *grants, size_t count);
+// One folder (or file) more for a program the caller started, which already
+// has a scope: what the user chose for it in Starlight's window (1.0.0 plan,
+// phase 21, question 16). Needs "manage", and never gives more than the
+// caller has, the whole disk, or a private place (kernel/security/path_scope.c).
+// 0, or -1 (also when the program has no room for one more).
+int64_t peos_path_scope_add(uint64_t pid, const peos_path_grant_t *grant);
 int64_t peos_path_scope_query(peos_path_scope_t *out);
 /* Event model. Every descriptor has rights (PEOS_FD_*) that can only shrink. */
 int64_t peos_fd_restrict(uint64_t fd, uint32_t keep_rights);

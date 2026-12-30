@@ -10,6 +10,10 @@
  *   appinstall_finish(ai, sha256_or_NULL)  -> 0, or -1 with ai->error
  *   appinstall_free(ai);
  *
+ * accept, when set before appinstall_finish, looks at the bundle once it is
+ * whole and before it goes among the apps: the last word on what it asks for
+ * (PeStore's installs: no more than the catalog said, peos/store.h).
+ *
  * A package of Atlas (peos/atlas.h) the same way: appinstall_begin_package
  * wants one top folder of that exact name with a package.ini, keeps the
  * symbolic links that stay inside it, and moves it to the target given.
@@ -37,6 +41,9 @@ struct appinstall {
     uint32_t files;
     int replaced;               /* finish: a bundle of that name was there */
     void *priv;                 /* the tar reader and the hash */
+    /* manifest: the unpacked app.ini's path. 0 to go on, or -1 with why in err. */
+    int (*accept)(void *user, const char *manifest, char *err, size_t errcap);
+    void *accept_user;
 };
 
 /* NULL: no memory, or the incoming folder cannot be made. */

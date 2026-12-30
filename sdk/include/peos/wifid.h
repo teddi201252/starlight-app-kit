@@ -7,7 +7,8 @@ extern "C" {
  * the networks in /system/config/wifi/networks.cfg with their PMK (PBKDF2 of
  * the password and the name), never the password itself.
  *
- * Clients (Impostazioni, "network" capability) ask through the service name
+ * Clients ("network" capability; "network.admin" for all but WIFID_OP_SAVED:
+ * they change what everybody uses) ask through the service name
  * "wifi": one connection, one wifid_req_t, one wifid_rep_t back. A join
  * answers as soon as the card took the request; how it goes (link up, wrong
  * password) is told by the Wi-Fi descriptor (peos_wifi_watch) and
@@ -38,6 +39,7 @@ enum {
     WIFID_ERR_UNSUPPORTED = -3, /* WPA3, 802.1X */
     WIFID_ERR_INVAL = -4,       /* a password of the wrong length */
     WIFID_ERR_OFF = -5,         /* Wi-Fi turned off */
+    WIFID_ERR_DENIED = -6,      /* no "network.admin" */
 };
 
 typedef struct {

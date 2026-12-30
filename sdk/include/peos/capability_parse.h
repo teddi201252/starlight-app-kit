@@ -41,6 +41,7 @@ static const struct {
     { "camera", PEOS_CAP_CAMERA },
     { "disks.admin", PEOS_CAP_DISKS_ADMIN },
     { "audio.capture", PEOS_CAP_AUDIO_CAPTURE },
+    { "network.admin", PEOS_CAP_NETWORK_ADMIN },
 };
 
 /* Returns 1 and sets *out when [name, name+len) is a known capability. */

@@ -143,6 +143,11 @@ typedef enum {
     // What the clipboard holds changed (slui_clipboard_watch, SLUI SDK
     // 1.0.45): value SLUI_CLIPBOARD_NONE, _TEXT or _IMAGE.
     SLUI_EVENT_CLIPBOARD_KIND = 39,
+    // The answer to slui_ask_folder or slui_ask_file (SLUI SDK 1.0.48): text
+    // is the path the user gave the app, usable from now on; value the
+    // rights (SLUI_GRANT_READ, or SLUI_GRANT_READ_WRITE). Text "" and value
+    // 0: nothing was given (Cancel, or it could not be asked).
+    SLUI_EVENT_GRANTED = 40,
 } slui_event_type_t;
 
 #define SLUI_CLIP_COPY 1u
@@ -158,7 +163,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 47u
+#define SLUI_SDK_VERSION_PATCH 48u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1394,7 +1399,11 @@ void slui_pixels_cursor(slui_cursor_t cursor);
 // The system clipboard (SLUI SDK 1.0.9), the one of Caps and of the text
 // fields: copy text into it (slui_clipboard_copy, at most 64 KiB), or ask
 // for what it holds (slui_clipboard_request), which comes as
-// SLUI_EVENT_CLIPBOARD.
+// SLUI_EVENT_CLIPBOARD. What is copied may be a password: Starlight gives it
+// only to the app in front, and only just after the user acted there (a key,
+// a click, SLUI_CLIP_PASTE). Asked at any other time the event comes with an
+// empty text, as if nothing had been copied: ask when the user pastes, not
+// to look at what is there.
 void slui_clipboard_copy(const char *text, size_t len);
 void slui_clipboard_request(void);
 // The clipboard manager opens (as when Caps is held); the item chosen there
@@ -1586,10 +1595,32 @@ void slui_screen_size(uint32_t *w, uint32_t *h);
 const char *slui_last_host_error(void);
 void slui_reload_display(void);
 void slui_reload_theme(void);
+// Opens the app of bundle_path. One that is not among the installed ones
+// (directly in /apps or /system/apps) opens only if the user says so:
+// Starlight asks them, with what that app may do. The caller is not told.
 void slui_open_app_bundle(const char *bundle_path);
 // Opens the app of bundle_path (started if it is not) and gives it file to
-// open, as SLUI_EVENT_OPEN_FILE (SLUI SDK 1.0.12).
+// open, as SLUI_EVENT_OPEN_FILE (SLUI SDK 1.0.12). That app may read the file
+// even outside its own folders, until it is closed, if the caller may read
+// it too; so may an app a file is dropped on (SLUI_EVENT_DROP_FILE).
 void slui_open_file_with(const char *bundle_path, const char *file);
+// A folder of the user's, outside those of the app's paths= (SLUI SDK
+// 1.0.48): a window of Starlight's opens, the user chooses the folder and
+// gives it, or not; the app sees nothing of it. The answer always comes, as
+// SLUI_EVENT_GRANTED. Call it when the user presses the button that needs
+// it: asked by an app that is not in front, or that the user has not just
+// touched, the answer is "nothing given" and no window opens. The folder
+// stays the app's the next times too (it need not ask again: keep the path
+// in its settings), until the user takes it back in the app's information;
+// an app that is not an installed one has it until it closes. The whole
+// disk, the system's folders and the private ones are never given.
+//   rights  SLUI_GRANT_READ, or SLUI_GRANT_READ_WRITE to write there too
+//   start   the folder to show first, or NULL
+#define SLUI_GRANT_READ 1u
+#define SLUI_GRANT_READ_WRITE 3u
+void slui_ask_folder(uint32_t rights, const char *start);
+// The same for one file, of the kinds in exts (".iso .chd", NULL: any).
+void slui_ask_file(uint32_t rights, const char *exts, const char *start);
 // In a widget (peos/slui_widget.h, SLUI SDK 1.0.46): what the app is given
 // to open, as SLUI_EVENT_OPEN_FILE, when the widget is clicked where it has
 // no control ("" only the app). Said again when it changes.

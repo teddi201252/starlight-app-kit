@@ -8,7 +8,9 @@ extern "C" {
  * name "install", and only a client with the "install" capability may
  * connect (PeStore). It installs only what comes from the store's address
  * (/system/config/store.cfg), and the tar must hash to the SHA-256 the
- * client gives (the signed catalog's: PeStore checked the signature).
+ * client gives (the signed catalog's: PeStore checked the signature). The
+ * client also gives what the catalog says the app may do (peos/store.h), which
+ * the user read: a package whose app.ini asks for more is refused.
  *
  * Every request is one connection to "install": one install_req_t, one
  * install_status_t back. INSTALL_OP_WATCH keeps the connection: installd
@@ -23,12 +25,15 @@ extern "C" {
 
 #include <stdint.h>
 
+#include "peos/store.h"
+
 #define INSTALL_SERVICE_NAME "install"
 #define INSTALL_MAGIC 0x31534E49u   /* "INS1" */
 #define INSTALL_QUEUE_MAX 20u       /* the running one included */
 #define INSTALL_ID_MAX 48u
 #define INSTALL_NAME_MAX 64u
 #define INSTALL_URL_MAX 320u
+#define INSTALL_PATHS_MAX 1400u     /* the folders as text: a request is one channel message (2048) */
 
 enum {
     INSTALL_OP_STATUS = 1,
@@ -58,6 +63,10 @@ typedef struct {
     char name[INSTALL_NAME_MAX];     /* add: its name, for the notification */
     char url[INSTALL_URL_MAX];       /* add: the tar */
     char sha256[72];                 /* add: 64 hex digits */
+    uint64_t caps;                   /* add: the catalog's capabilities (PEOS_CAP_*) */
+    uint32_t paths_state;            /* add: STORE_PATHS_SAID, or _UNKNOWN (an old catalog) */
+    uint32_t reserved2;
+    char paths[INSTALL_PATHS_MAX];   /* add: its folders, "/a:r,/b:rw" */
 } install_req_t;
 
 typedef struct {
@@ -85,8 +94,10 @@ typedef struct {
 
 /* One request: 0 / INSTALL_ERR_*; st (may be NULL) gets the queue. */
 int install_call(const install_req_t *req, install_status_t *st);
+/* said: what the catalog says the app may do. Folders it cannot read, or
+ * that do not fit: INSTALL_ERR, nothing asked. */
 int install_add(const char *app, const char *name, const char *url, const char *sha256, uint64_t total,
-                install_status_t *st);
+                const store_rights_t *said, install_status_t *st);
 int install_cancel(const char *app, install_status_t *st);
 /* A watching connection (a descriptor to wait on for READ), or -1. The
  * first status comes on it at once. */

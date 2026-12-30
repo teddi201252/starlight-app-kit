@@ -5,8 +5,10 @@
 /* Path scope: which parts of the filesystem a task may touch.
  *
  * A task starts unrestricted (restricted == 0); the capability masks
- * (FS_READ / FS_WRITE) still apply. A scope only ever narrows: once restricted
- * a task can shrink it further but never widen it, and children inherit it.
+ * (FS_READ / FS_WRITE) still apply. Once restricted a task can shrink its
+ * scope further but never widen it, and children inherit it. Only its parent
+ * can add to it, one folder at a time and with "manage": Starlight, with what
+ * the user chose (SYS_PATH_SCOPE_ADD).
  * A grant covers its prefix and everything below it (component boundaries:
  * "/downloads" covers "/downloads/a" but not "/downloadsx"). */
 
