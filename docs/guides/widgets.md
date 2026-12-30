@@ -40,10 +40,25 @@ The app's `paths` are the widget's too.
 ```c
 #include "peos/slui_widget.h"
 
+static int note_widget(const slui_widget_t *w) {
+    for (;;) {
+        slui_event_t ev;
+        while (slui_poll_event(&ev)) {
+        }
+        uint32_t W, H;
+        slui_viewport(&W, &H);
+        slui_begin_frame();
+        slui_label_in_theme(0, 0, W, H, SLUI_ALIGN_CENTER, SLUI_COLOR_TEXT_PRIMARY, w->name);
+        slui_end_frame();
+        slui_wait(SLUI_WAIT_FOREVER, NULL, 0);
+    }
+}
+
 int main(int argc, char **argv) {
     slui_widget_t w;
     if (slui_widget_args(argc, argv, &w)) return note_widget(&w);
     /* the app's window, as always */
+    return 0;
 }
 ```
 
