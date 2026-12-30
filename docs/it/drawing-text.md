@@ -86,6 +86,29 @@ caratteri scritti arrivano allora come `SLUI_EVENT_CHAR` (`text` in UTF-8,
 Anche un'app senza pixel riceve i caratteri, mentre nessuno dei suoi
 controlli ha la tastiera (SDK 1.0.11).
 
+**Una cartella scelta dall'utente** (SDK 1.0.48, PeOS 1.0.0). La tua app
+legge solo le cartelle dei suoi `paths`. Per un'altra non chiedere tutto il
+disco: chiedila all'utente, quando preme il pulsante che la vuole.
+
+```c
+case SLUI_EVENT_BUTTON:
+    if (ev.id == ID_ADD) slui_ask_folder(SLUI_GRANT_READ, "/home");   // SLUI_GRANT_READ_WRITE to write there too
+    break;
+case SLUI_EVENT_GRANTED:                         // ev.text the path, "" when nothing was given
+    if (ev.value) add_folder(ev.text);
+    break;
+```
+
+La finestra è di Starlight: la tua app non vede cosa c'è dentro, e riceve
+quella cartella e nient'altro. La ritrova anche le volte dopo, finché l'utente
+non la toglie dalle informazioni dell'app: tieni il percorso nelle tue
+impostazioni e non chiedere di nuovo. La risposta arriva sempre; è "niente"
+anche se la tua finestra non è davanti o se l'utente non ha appena premuto
+qualcosa lì. `slui_ask_file(diritti, ".iso .chd", inizio)` chiede un solo file.
+Tutto il disco, le cartelle del sistema e quelle private non si danno mai. Un
+file trascinato sulla tua finestra, o aperto con la tua app, si legge senza
+chiedere, finché l'app è aperta.
+
 **La forma del puntatore e gli appunti** (SDK 1.0.9, 1.0.10):
 
 ```c
