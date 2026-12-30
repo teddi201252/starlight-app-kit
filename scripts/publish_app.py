@@ -14,8 +14,11 @@ bundle/app.ini and its resources/<lang>/String.lang, and in STORE:
     catalog.json.sig                   the catalog signed with KEY (ECDSA P-256)
 
 What it reads from app.ini: title, version, author, store_category
-(strumenti, giochi, media, sviluppo, internet...), capabilities, min_peos
-(default 0.14.0, the first PeOS with PeStore). From String.lang (it and en):
+(strumenti, giochi, media, sviluppo, internet...), min_peos
+(default 0.14.0, the first PeOS with PeStore). The capabilities and the
+folders (paths) are read from the app.ini inside the tar, the one PeOS will
+obey: PeStore shows them, and refuses a package that asks for more than its
+entry. No paths: an empty list, the app reaches only its own folder. From String.lang (it and en):
 store.summary, one line, and store.description, longer ("\\n" for a new line);
 store.news, optional, one line on what this version changes (PeStore shows
 it under an app to update).
@@ -37,6 +40,9 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
+
+from app_rights import RightsError, rights_of
 
 CATEGORIES = ("strumenti", "giochi", "media", "sviluppo", "internet", "sistema")
 FORMAT = 1
@@ -79,6 +85,18 @@ def sha256(path: pathlib.Path) -> str:
         for block in iter(lambda: f.read(1 << 16), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def tar_rights(tar: pathlib.Path, bundle: str) -> tuple[list[str], list[str]]:
+    """What the app.ini in the tar asks for (the last one, if there are more: it is what stays on the disk)."""
+    data = None
+    with tarfile.open(tar) as t:
+        for m in t:
+            if m.isfile() and m.name.removeprefix("./") == f"{bundle}/app.ini":
+                data = t.extractfile(m).read()
+    if data is None:
+        raise RightsError(f"no {bundle}/app.ini in {tar}")
+    return rights_of(data)
 
 
 def fail(msg: str) -> int:
@@ -127,7 +145,11 @@ def main() -> int:
     category = ini.get("store_category", "").lower()
     if category not in CATEGORIES:
         return fail("app.ini needs store_category= (one of " + ", ".join(CATEGORIES) + ")")
-    caps = [c.strip() for c in ini.get("capabilities", "fs.read").split(",") if c.strip()]
+    bundle = f"{app_id}.app"   # the folder in the tar (pack_app.py)
+    try:
+        caps, paths = tar_rights(args.tar, bundle)
+    except (RightsError, tarfile.TarError) as e:
+        return fail(str(e))
     texts = {lang: read_lang(app_dir / "resources" / lang / "String.lang") for lang in ("it", "en")}
     for lang in ("it", "en"):
         if not texts[lang].get("store.summary"):
@@ -152,8 +174,6 @@ def main() -> int:
 
     (store / rel_tar).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(args.tar, store / rel_tar)
-    # The bundle's folder in the tar (pack_app.py: <id>.app).
-    bundle = f"{app_id}.app"
 
     entry = {
         "id": app_id,
@@ -165,6 +185,7 @@ def main() -> int:
         "description": {lang: texts[lang].get("store.description", "") for lang in ("it", "en")},
         "news": {lang: texts[lang].get("store.news", "") for lang in ("it", "en")},
         "capabilities": caps,
+        "paths": paths,
         "min_peos": args.min_peos or ini.get("min_peos", "0.14.0"),
         "widgets": sum(1 for l in ini_path.read_text(encoding="utf-8").splitlines() if re.match(r"\s*\[widget\s", l)),
         "date": datetime.date.today().isoformat(),
@@ -204,6 +225,7 @@ def main() -> int:
     if r.returncode != 0:
         return fail("openssl could not sign the catalog")
     print(f"publish: {app_id} {version} in {store} ({entry['size']} bytes); catalog signed")
+    print(f"publish: PeStore will say it may use {', '.join(caps) or 'nothing'}; folders: {', '.join(paths) or 'only its own'}")
     print(f"publish: upload all of {store}/ to the store's address (e.g. rsync -av {store}/ host:store/)")
     return 0
 

@@ -12,6 +12,8 @@ import pathlib
 import sys
 import tarfile
 
+from app_rights import RightsError, rights_of
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
@@ -22,6 +24,12 @@ def main() -> int:
     bundle = args.bundle
     if not (bundle / "app.ini").is_file():
         print(f"pack_app: {bundle} has no app.ini (run make build first)", file=sys.stderr)
+        return 1
+
+    try:
+        rights_of((bundle / "app.ini").read_bytes())
+    except RightsError as e:
+        print(f"pack_app: {e}: PeOS would refuse this app", file=sys.stderr)
         return 1
 
     def clean(info: tarfile.TarInfo) -> tarfile.TarInfo | None:

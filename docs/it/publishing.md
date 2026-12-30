@@ -40,7 +40,8 @@ make publish APP_ID=myapp            # the app into store/, the catalog signed a
 ```
 
 `make publish` legge `version`, `author`, `store_category` e `min_peos`
-da app.ini, `store.summary` e `store.description` da ogni `String.lang`, le
+da app.ini, cosa può fare l'app (`capabilities`, `paths`) dall'app.ini dentro
+il tar, `store.summary` e `store.description` da ogni `String.lang`, le
 schermate da `examples/<id>/store/*.png`. Carica tutta la cartella `store/`
 così com'è. La chiave privata non lascia mai il tuo computer; PeOS controlla
 il catalogo con quella pubblica in `/system/config/store.pub`, quindi uno

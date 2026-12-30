@@ -88,7 +88,7 @@ The bundle's manifest, `<id>.app/app.ini`. `#` and `;` start comments.
 | `exec` | The program, relative to the bundle. | `exec=./app.bin` |
 | `args` | Its arguments, one string. | `args=--compact` |
 | `capabilities` | What it may do (below). Without the key: `fs.read` only. | `capabilities=fs.read, network` |
-| `paths` | Which parts of the file system, read or read-write (below). Without the key: all of it, read only. | `paths=/:r, /home:rw` |
+| `paths` | Which parts of the file system, read or read-write (below). Without the key: only the app's own folder, read only (PeOS 1.0.0; before, the whole disk could be read). | `paths=/documents:rw` |
 | `icon` | The dock icon: a PNG, or `res:<key>` for a `[resources]` entry. Without one, the title's first letter. | `icon=res:icon` |
 | `cover` | Its cover in Artemis (PeOS 1.0.0): a 3:4 PNG (464 x 618 is the size it is drawn at most), or `res:<key>`. Without one, the icon big on a dark tile. | `cover=res:cover` |
 | `width`, `height` | The body's size when the window opens. | `width=560` |
@@ -108,7 +108,6 @@ title=Calculator
 category=strumenti
 exec=./app.bin
 capabilities=fs.read
-paths=/:r
 icon=res:icon
 width=360
 height=480
@@ -134,7 +133,8 @@ needs one it lacks fails (and the kernel logs `[CAP] denied`).
 |---|---|
 | `fs.read` | Reading files and folders (within `paths`). |
 | `fs.write` | Creating, writing, renaming and removing them (within `paths` marked `rw`). |
-| `network` | The network: TCP, UDP, DNS, ping (`peos/net.h`). |
+| `network` | Using the network: TCP, UDP, DNS, ping (`peos/net.h`). Not changing it. |
+| `network.admin` | Changing the network (PeOS 1.0.0): the address, the DNS, the computer's name, joining and forgetting a Wi-Fi network, turning the Wi-Fi off. For the system's settings: an ordinary app needs `network` only. |
 | `audio` | Playing sound (`peos/audio.h`). |
 | `process` | Starting other programs (an app's own threads need nothing: SDK 1.13.0). |
 | `shm` | Shared memory. |
@@ -154,7 +154,7 @@ needs one it lacks fails (and the kernel logs `[CAP] denied`).
 | `camera` | The cameras' frames (`peos/camera.h`). |
 | `gamepad` | Game controllers: buttons and vibration (`peos/gamepad.h`). |
 | `screen.capture` | Reading the screen and other windows (Starlight checks it). |
-| `fileop` | Asking PeOS's file service to copy, move and delete (`peos/fileop.h`). |
+| `fileop` | Asking PeOS's file service to copy, move and delete (`peos/fileop.h`): the whole disk, whatever `paths` says. PeStore says it with the words of `/:rw`. |
 | `time` | Setting the system's clock. |
 | `disks.admin` | Changing disks: tables, partitions, formatting (`peos/disks.h`). |
 | `audio.capture` | Recording the sound the computer plays, every program's (`peos_audio_capture_open`, read as a microphone). |
@@ -165,11 +165,33 @@ needs one it lacks fails (and the kernel logs `[CAP] denied`).
 
 ```ini
 capabilities=fs.read, fs.write
-paths=/:r, /home/notes:rw
+paths=/documents:r, /starlight/config/myapp:rw
 ```
 
-Ask for the least that works: a user reading the manifest should be able to
-tell what the app can touch.
+- **Without `paths`** (PeOS 1.0.0) an app reads its own folder
+  (`/apps/<id>.app`: `app.bin`, `resources/`) and the few system folders a
+  window needs, and nothing else. Its own folder is always readable: do not
+  list it.
+- **Its settings and saves** go in a folder of its own,
+  `/starlight/config/<id>`: ask for `/starlight/config/<id>:rw`, never for
+  the whole `/starlight/config` (the desktop's settings and every other
+  app's). Make it with `peos_mkdir` the first time: the folder above is
+  there already, and out of your reach (so not `peos_mkdir_p`).
+- **The private places** are never covered by a wider grant: not by `/:r`,
+  nor by `/system:r`. They must be named: `/system/config/wifi` and
+  `/system/config/bluetooth` (the saved keys) and `/starlight/config/pegasus`
+  (the browser's sites and logins), to read or to write; `/bin`, `/system`,
+  `/apps`, `/esp`, `/.update` and `/starlight`, to write (`/:rw` reads them
+  and changes everything else).
+- At most 16 folders of 95 characters each, in a line of at most 254: with
+  more, the app is refused.
+
+Ask for the least that works. PeStore shows the user the capabilities and
+the folders in words ("Read your documents", "Read all your files", this one
+marked), refuses a package that asks for more than its page says, and asks
+again before an update that wants something new. `python3
+scripts/app_rights.py examples/myapp/bundle/app.ini` prints what yours asks
+for.
 
 ## SLUI: frames and layout
 
@@ -341,6 +363,29 @@ press on them gives them the keyboard: the typed characters then come as
 `SLUI_EVENT_KEY_DOWN` as always. An app without pixels gets the characters
 too while none of its controls has the keyboard (SDK 1.0.11).
 
+**A folder the user chooses** (SDK 1.0.48, PeOS 1.0.0). Your app reads only
+the folders in its `paths`. For any other, do not ask for the whole disk: ask
+the user, when they press the button that needs it.
+
+```c
+case SLUI_EVENT_BUTTON:
+    if (ev.id == ID_ADD) slui_ask_folder(SLUI_GRANT_READ, "/home");   // SLUI_GRANT_READ_WRITE to write there too
+    break;
+case SLUI_EVENT_GRANTED:                         // ev.text the path, "" when nothing was given
+    if (ev.value) add_folder(ev.text);
+    break;
+```
+
+The window is Starlight's: your app does not see what is in it, and gets that
+folder and nothing beside it. It keeps it the next times it opens, until the
+user takes it back in the app's information: store the path in your settings
+and do not ask again. The answer always comes; it is "nothing given" also when
+your window is not in front or the user has not just pressed something in it.
+`slui_ask_file(rights, ".iso .chd", start)` asks for one file. The whole disk,
+the system's folders and the private ones are never given. A file dropped on
+your window, or opened with your app, can be read without asking, until your
+app closes.
+
 **The pointer's shape and the clipboard** (SDK 1.0.9, 1.0.10):
 
 ```c
@@ -358,7 +403,10 @@ or `SLUI_CLIP_PASTE`, and in an app without pixels too while no field has
 the keyboard (SDK 1.0.13: Curiosity copies and pastes files with them):
 copy what is selected with `slui_clipboard_copy`, or ask with
 `slui_clipboard_request` and paste what `SLUI_EVENT_CLIPBOARD` brings, or
-something of your own. Do not bind Ctrl+C, X, V, Z and Y yourself: with the
+something of your own. The text comes only after the user's own gesture to
+paste (the keys, or Paste in a menu) in your window, while it is the one in
+front (PeOS 1.0.0): asking at another moment brings nothing, so ask when
+`SLUI_CLIP_PASTE` comes. Do not bind Ctrl+C, X, V, Z and Y yourself: with the
 regular shortcuts the key comes too, and the thing would be done twice.
 
 ```c
@@ -555,7 +603,9 @@ Header-only helpers in `starlight_ui.h`, built on the calls above:
 - **Colour picker**: `slui_color_picker_prepare` / `_draw` /
   `_handle_event`, and `slui_color_picker_hsv_to_rgb` / `_rgb_to_hsv`.
 
-Others: `slui_open_app_bundle(path)` asks Starlight to open another app;
+Others: `slui_open_app_bundle(path)` asks Starlight to open another app: one
+in `/system/apps` or `/apps`; for a bundle anywhere else the user is asked
+first (PeOS 1.0.0), and may say no;
 `slui_open_file_with(path, file)` opens it and hands it a file, which comes
 to that app as `SLUI_EVENT_OPEN_FILE` (`text` the path; once the app said
 hello, also when it was started for it: SDK 1.0.12, as Curiosity opens a
@@ -680,9 +730,9 @@ to link):
   `floor`, `fabs`, `fmod`...
 
 ```c
-// keep a note in the user's folder (needs fs.write and a paths=...:rw for it)
-const char *path = "/home/notes/today.txt";
-peos_mkdir_p("/home/notes", 11);
+// keep a note in the app's own folder (capabilities=fs.read, fs.write; paths=/starlight/config/notes:rw)
+const char *dir = "/starlight/config/notes", *path = "/starlight/config/notes/today.txt";
+peos_mkdir(dir, strlen(dir));   // there already: no matter
 peos_write_file(path, strlen(path), text, strlen(text), PEOS_O_WRITE | PEOS_O_CREAT | PEOS_O_TRUNC);
 
 char buf[1024];
@@ -904,7 +954,8 @@ make publish APP_ID=myapp            # the app into store/, the catalog signed a
 ```
 
 `make publish` reads `version`, `author`, `store_category` and `min_peos`
-from app.ini, `store.summary` and `store.description` from each
+from app.ini, what the app may do (`capabilities`, `paths`) from the
+app.ini inside the tar, `store.summary` and `store.description` from each
 `String.lang`, the screenshots from `examples/<id>/store/*.png`. Upload the
 whole `store/` folder as it is. The private key never leaves your machine;
 PeOS checks the catalog with the public one in `/system/config/store.pub`,

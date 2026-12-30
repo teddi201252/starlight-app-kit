@@ -11,7 +11,7 @@ Il manifest del bundle, `<id>.app/app.ini`. `#` e `;` iniziano un commento.
 | `exec` | Il programma, relativo al bundle. | `exec=./app.bin` |
 | `args` | I suoi argomenti, una stringa sola. | `args=--compact` |
 | `capabilities` | Cosa può fare (sotto). Senza la chiave: solo `fs.read`. | `capabilities=fs.read, network` |
-| `paths` | Quali parti del file system, in lettura o in lettura e scrittura (sotto). Senza la chiave: tutto, in sola lettura. | `paths=/:r, /home:rw` |
+| `paths` | Quali parti del file system, in lettura o in lettura e scrittura (sotto). Senza la chiave: solo la cartella dell'app, in sola lettura (PeOS 1.0.0; prima si leggeva tutto il disco). | `paths=/documents:rw` |
 | `icon` | L'icona nel dock: un PNG, o `res:<key>` per una voce di `[resources]`. Senza, la prima lettera del titolo. | `icon=res:icon` |
 | `cover` | La sua copertina in Artemis (PeOS 1.0.0): un PNG 3:4 (464 x 618 è la grandezza massima a cui viene disegnato), o `res:<key>`. Senza, l'icona in grande su una tessera scura. | `cover=res:cover` |
 | `width`, `height` | La grandezza del corpo quando la finestra si apre. | `width=560` |
@@ -31,7 +31,6 @@ title=Calculator
 category=strumenti
 exec=./app.bin
 capabilities=fs.read
-paths=/:r
 icon=res:icon
 width=360
 height=480
@@ -58,7 +57,8 @@ chiamata che ne vuole una che manca fallisce (e il kernel scrive nel log
 |---|---|
 | `fs.read` | Leggere file e cartelle (dentro `paths`). |
 | `fs.write` | Crearli, scriverli, rinominarli e toglierli (dentro i `paths` segnati `rw`). |
-| `network` | La rete: TCP, UDP, DNS, ping (`peos/net.h`). |
+| `network` | Usare la rete: TCP, UDP, DNS, ping (`peos/net.h`). Non cambiarla. |
+| `network.admin` | Cambiare la rete (PeOS 1.0.0): l'indirizzo, il DNS, il nome del computer, collegarsi a una rete Wi-Fi e dimenticarla, spegnere il Wi-Fi. È per le impostazioni del sistema: a un'app normale basta `network`. |
 | `audio` | Suonare (`peos/audio.h`). |
 | `process` | Avviare altri programmi (i thread di un'app non chiedono niente: SDK 1.13.0). |
 | `shm` | La memoria condivisa. |
@@ -78,7 +78,7 @@ chiamata che ne vuole una che manca fallisce (e il kernel scrive nel log
 | `camera` | I fotogrammi delle telecamere (`peos/camera.h`). |
 | `gamepad` | I controller: tasti e vibrazione (`peos/gamepad.h`). |
 | `screen.capture` | Leggere lo schermo e le altre finestre (la controlla Starlight). |
-| `fileop` | Chiedere al servizio dei file di PeOS di copiare, spostare ed eliminare (`peos/fileop.h`). |
+| `fileop` | Chiedere al servizio dei file di PeOS di copiare, spostare ed eliminare (`peos/fileop.h`): in tutto il disco, qualunque cosa dica `paths`. PeStore lo dice con le parole di `/:rw`. |
 | `time` | Impostare l'orologio del sistema. |
 | `disks.admin` | Cambiare i dischi: tabelle, partizioni, formattazione (`peos/disks.h`). |
 | `audio.capture` | Registrare il suono che esce dal computer, di ogni programma (`peos_audio_capture_open`, letto come un microfono). |
@@ -89,8 +89,30 @@ chiamata che ne vuole una che manca fallisce (e il kernel scrive nel log
 
 ```ini
 capabilities=fs.read, fs.write
-paths=/:r, /home/notes:rw
+paths=/documents:r, /starlight/config/myapp:rw
 ```
 
-Chiedi il minimo che basta: chi legge il manifest deve poter capire cosa
-l'app può toccare.
+- **Senza `paths`** (PeOS 1.0.0) un'app legge la sua cartella
+  (`/apps/<id>.app`: `app.bin`, `resources/`) e le poche cartelle di sistema
+  che servono a una finestra, e nient'altro. La sua cartella la legge sempre:
+  non serve elencarla.
+- **Le sue impostazioni e i salvataggi** vanno in una cartella sua,
+  `/starlight/config/<id>`: chiedi `/starlight/config/<id>:rw`, mai tutta
+  `/starlight/config` (le impostazioni del desktop e di ogni altra app).
+  Creala con `peos_mkdir` la prima volta: la cartella sopra c'è già, e non
+  la puoi toccare (quindi non `peos_mkdir_p`).
+- **I posti privati** non sono mai compresi in un permesso più largo: né in
+  `/:r`, né in `/system:r`. Vanno nominati: `/system/config/wifi` e
+  `/system/config/bluetooth` (le chiavi salvate) e
+  `/starlight/config/pegasus` (i siti e gli accessi del browser), per leggere
+  e per scrivere; `/bin`, `/system`, `/apps`, `/esp`, `/.update` e
+  `/starlight`, per scrivere (`/:rw` li legge, e cambia tutto il resto).
+- Al massimo 16 cartelle di 95 caratteri l'una, in una riga di al massimo
+  254: con di più, l'app viene rifiutata.
+
+Chiedi il minimo che basta. PeStore mostra all'utente le capability e le
+cartelle in parole ("Leggere i tuoi documenti", "Leggere tutti i tuoi file",
+questa segnata), rifiuta un pacchetto che chiede più di quello che dice la
+sua pagina, e chiede di nuovo prima di un aggiornamento che vuole qualcosa in
+più. `python3 scripts/app_rights.py examples/myapp/bundle/app.ini` scrive
+cosa chiede la tua.

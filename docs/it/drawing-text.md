@@ -103,7 +103,10 @@ tuoi pixel i tasti arrivano come `SLUI_EVENT_CLIPCMD`, `value`
 mentre nessun campo ha la tastiera (SDK 1.0.13: Curiosity ci copia e incolla
 i file): copia quello che è selezionato con `slui_clipboard_copy`, oppure
 chiedi con `slui_clipboard_request` e incolla quello che porta
-`SLUI_EVENT_CLIPBOARD`, o qualcosa di tuo. Non gestire da solo Ctrl+C, X, V,
+`SLUI_EVENT_CLIPBOARD`, o qualcosa di tuo. Il testo arriva solo dopo il gesto
+dell'utente per incollare (i tasti, o Incolla in un menu) nella tua finestra,
+mentre è quella davanti (PeOS 1.0.0): chiederlo in un altro momento non porta
+niente, quindi chiedilo quando arriva `SLUI_CLIP_PASTE`. Non gestire da solo Ctrl+C, X, V,
 Z e Y: con le scorciatoie classiche arriva anche il tasto, e la cosa si
 farebbe due volte.
 

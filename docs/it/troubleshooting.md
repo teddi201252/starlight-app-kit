@@ -20,6 +20,14 @@
   elenca i nomi già presi. Scegli un altro nome di cartella
   (`/apps/mycalc.app`).
 
+### Un file o una cartella non si apre
+- Un'app legge solo la sua cartella e quelle di `paths=` nel suo `app.ini`
+  (PeOS 1.0.0; prima, senza `paths` leggeva tutto il disco): nomina la
+  cartella, per esempio `paths=/documents:r`.
+- Sotto un permesso più largo alcune cartelle restano chiuse
+  (`/starlight/config/pegasus`, le chiavi del Wi-Fi...): vedi Capability e
+  percorsi.
+
 ### Il progetto e l'app spariscono dopo un riavvio
 - Nella sessione live tutto è in memoria: copia il progetto su una
   chiavetta USB (`cp -r /projects/hello /media1/`) prima di spegnere. In un

@@ -10,8 +10,10 @@
 
 #define ID_CITIES 1u
 
+#define DIR "/starlight/config/world_clock"   // app.ini's paths=: the only folder it may write
+
 static void path_of(uint32_t number, char *out, size_t cap) {
-    snprintf(out, cap, "/starlight/config/world-clock-%u.cfg", (unsigned)number);
+    snprintf(out, cap, DIR "/widget-%u.cfg", (unsigned)number);
 }
 
 static uint32_t city_kept(uint32_t number) {
@@ -28,6 +30,7 @@ static void city_keep(uint32_t number, uint32_t city) {
     char path[64];
     if (number == 0u) return;   // the picture in the panel
     path_of(number, path, sizeof(path));
+    (void)peos_mkdir(DIR, sizeof(DIR) - 1u);   // there already: no matter
     FILE *f = fopen(path, "w");
     if (!f) return;
     fprintf(f, "%u\n", (unsigned)city);

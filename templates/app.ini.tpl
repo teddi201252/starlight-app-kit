@@ -16,13 +16,14 @@ args=
 # Rights the app may use, comma separated: fs.read, fs.write, network,
 # net.listen, audio, microphone, camera, gamepad, gpu, jit, process, shm,
 # fileop, screen.capture, display, input, mount, disks.admin, audio.capture, power, time,
-# install, manage, debug, service, nic, bluetooth, bluetooth.devices
+# install, manage, debug, service, nic, bluetooth, bluetooth.devices, network.admin
 # (what each allows: https://peoverse.com/en/developer/guides/app-ini.html).
 # Omitted = fs.read only.
 capabilities=fs.read
-# Parts of the filesystem the app may touch, as path:rights (r, w or rw).
-# Omitted = read-only access to everything (/:r).
-paths=/:r
+# Folders the app may touch, as path:rights (r, w or rw), for example
+#   paths=/documents:rw, /starlight/config/{{APP_ID}}:rw
+# Without it the app reads only its own folder (app.bin, resources/): most
+# apps need no more. PeStore shows this list to who installs the app.
 icon=
 # The body's size when the window opens (the frame is Starlight's).
 width={{WIDTH}}

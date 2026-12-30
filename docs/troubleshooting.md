@@ -19,6 +19,13 @@
 - An app with the name of a system app is ignored: `ls /system/apps` lists
   the names already taken. Pick another folder name (`/apps/mycalc.app`).
 
+### A file or a folder does not open
+- An app reads only its own folder and the ones in `paths=` of its `app.ini`
+  (PeOS 1.0.0; before, without `paths` it read the whole disk): name the
+  folder, for example `paths=/documents:r`.
+- Under a wider grant some folders stay closed (`/starlight/config/pegasus`,
+  the Wi-Fi's keys...): see Capabilities and paths.
+
 ### My project and my app are gone after a restart
 - In the live session everything is in memory: copy your project to a USB
   stick (`cp -r /projects/hello /media1/`) before turning off. On an

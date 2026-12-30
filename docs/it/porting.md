@@ -68,7 +68,11 @@ Cosa aspettarsi:
   programma ne avvia un altro con `posix_spawn`. Niente segnali tra processi
   (dentro un processo ce ne sono alcuni).
 - **File**: percorsi come su Unix (`/apps`, `/media1`, `/starlight/config`);
-  un'app vede solo le cartelle che le dà il suo `app.ini` (`paths=`).
+  un'app vede solo la sua cartella e quelle che le dà il suo `app.ini`
+  (`paths=`). Impostazioni e salvataggi vanno in `/starlight/config/<nome>`
+  (la dà `SDL_GetPrefPath`): chiedi `/starlight/config/<nome>:rw` e
+  `fs.write`, non tutta `/starlight/config`; per i dati su una chiavetta
+  `/media1:r` e così via; mai `/:r`.
 - **Thread**: pthreads (mutex, variabili di condizione, semafori, TLS).
 - **Socket**: TCP e UDP tramite libpeos-compat (la capability `network`).
 - **Testo**: `iconv` (UTF-8, UTF-16, UCS-2, UCS-4, ASCII, Latin-1),

@@ -11,7 +11,10 @@ exec=./app.bin
 args=
 # What the template needs: {{CAPS_WHY}}
 capabilities={{CAPS}}
-paths=/:r
+# The folders it may touch besides its own (app.bin, resources/), which it
+# always reads: its settings and saves (SDL_GetPrefPath), its data. With
+# fs.write in the capabilities:
+# paths=/starlight/config/{{APP_ID}}:rw
 icon=
 # The oldest PeOS it runs on: the ports SDK's version (Starlight does not
 # start it on an older one, and says so).

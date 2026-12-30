@@ -113,7 +113,9 @@ Aiuti solo nell'header, in `starlight_ui.h`, fatti con le chiamate qui sopra:
 - **Scelta del colore**: `slui_color_picker_prepare` / `_draw` /
   `_handle_event`, e `slui_color_picker_hsv_to_rgb` / `_rgb_to_hsv`.
 
-Altri: `slui_open_app_bundle(path)` chiede a Starlight di aprire un'altra app;
+Altri: `slui_open_app_bundle(path)` chiede a Starlight di aprire un'altra app:
+una di `/system/apps` o `/apps`; per un bundle in un altro posto prima si
+chiede all'utente (PeOS 1.0.0), che può dire di no;
 `slui_open_file_with(path, file)` la apre e le passa un file, che arriva a
 quell'app come `SLUI_EVENT_OPEN_FILE` (`text` il percorso; una volta che l'app
 ha salutato, anche quando è stata avviata per quello: SDK 1.0.12, come
