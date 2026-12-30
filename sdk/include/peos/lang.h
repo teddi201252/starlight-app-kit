@@ -58,6 +58,25 @@ static inline int peos_lang_is_space(char c) {
     return c == ' ' || c == '\t' || c == '\r';
 }
 
+// Whether a goes before b: by key, then by its place in the file.
+static inline int peos_lang_before(const peos_lang_entry_t *a, const peos_lang_entry_t *b) {
+    int c = peos_lang_key_cmp(a->key, b->key);
+    return c ? c < 0 : (uintptr_t)a->key < (uintptr_t)b->key;
+}
+
+// v[i] down to its place in the heap v[0..n), the last entry on top.
+static inline void peos_lang_sift(peos_lang_entry_t *v, uint32_t i, uint32_t n) {
+    while (2u * i + 1u < n) {
+        uint32_t c = 2u * i + 1u;
+        if (c + 1u < n && peos_lang_before(&v[c], &v[c + 1u])) c++;
+        if (!peos_lang_before(&v[i], &v[c])) return;
+        peos_lang_entry_t e = v[i];
+        v[i] = v[c];
+        v[c] = e;
+        i = c;
+    }
+}
+
 // Parses buf (len bytes and room for one more, changed in place: the entries
 // point into it) into out[cap], sorted by key. -> the number of entries.
 static inline uint32_t peos_lang_parse(char *buf, size_t len, peos_lang_entry_t *out, uint32_t cap) {
@@ -118,15 +137,14 @@ static inline uint32_t peos_lang_parse(char *buf, size_t len, peos_lang_entry_t 
         }
     }
 
-    // insertion sort, stable: of two equal keys the later stays later
-    for (uint32_t i = 1u; i < n; i++) {
-        peos_lang_entry_t e = out[i];
-        uint32_t j = i;
-        while (j > 0u && peos_lang_key_cmp(out[j - 1u].key, e.key) > 0) {
-            out[j] = out[j - 1u];
-            j--;
-        }
-        out[j] = e;
+    // heap sort (a file may have 100,000 lines), stable by where the keys are
+    // in the file: of two equal keys the later stays later
+    for (uint32_t i = n / 2u; i-- > 0u;) peos_lang_sift(out, i, n);
+    for (uint32_t end = n; end-- > 1u;) {
+        peos_lang_entry_t e = out[0];
+        out[0] = out[end];
+        out[end] = e;
+        peos_lang_sift(out, 0u, end);
     }
     return n;
 }

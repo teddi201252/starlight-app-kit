@@ -139,6 +139,7 @@ static inline const char *cal_parse_text(const char *p, char *out, size_t cap) {
         char c = *p++;
         if (c == '\\' && *p) {
             char e = *p++;
+            if (e == '\r') continue;   // never written: a title of it alone would be lost
             c = e == 'n' ? '\n' : e == 'p' ? '|' : e;
         }
         if (o + 1u < cap) out[o++] = c;
