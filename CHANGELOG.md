@@ -7,6 +7,7 @@ All notable changes to this module are documented in this file.
 - `make pack` and `make publish` stop on an app.ini PeOS would refuse (`scripts/app_rights.py`); the catalog has each app's folders (`paths`), read from the tar like the capabilities, and PeStore refuses a package that asks for more
 - Guide: the default without `paths`, the private places, `network.admin`, the clipboard only after the user's gesture, opening an app outside `/apps`
 - SLUI SDK 1.0.48: `slui_ask_folder` and `slui_ask_file`, a folder or a file the user chooses in a window of Starlight's (`SLUI_EVENT_GRANTED`); a file dropped on the app or opened with it can be read outside its `paths`
+- SLUI SDK 1.0.49: `slui_many_windows`, an app that can be open more than once: "New window" in the dock
 
 ## [0.18.0] - 2026-12-10
 - SDK 1.17.0, from PeOS 0.18.0 (SLUI SDK 1.0.37): game controllers, gestures, screen capture, full screen, the theme changed event, Bluetooth, cameras and microphones, TCP listening, memory for JIT compilers; compat: what the real SDL2 and SDL3, LÖVE, fheroes2 and PCSX2 need

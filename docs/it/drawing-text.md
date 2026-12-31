@@ -86,6 +86,13 @@ caratteri scritti arrivano allora come `SLUI_EVENT_CHAR` (`text` in UTF-8,
 Anche un'app senza pixel riceve i caratteri, mentre nessuno dei suoi
 controlli ha la tastiera (SDK 1.0.11).
 
+**Più di una finestra** (SDK 1.0.49, PeOS 1.0.0). Chiama
+`slui_many_windows(1)` all'inizio e il dock offre "Nuova finestra" per la tua
+app: ogni finestra è il tuo programma avviato un'altra volta, con gli stessi
+permessi e la sua memoria. Dillo solo se due insieme non rovinano niente: un
+file che scrivono tutte e due si rilegge subito prima di scriverlo. Un'app che
+non lo dice resta una finestra sola.
+
 **Una cartella scelta dall'utente** (SDK 1.0.48, PeOS 1.0.0). La tua app
 legge solo le cartelle dei suoi `paths`. Per un'altra non chiedere tutto il
 disco: chiedila all'utente, quando preme il pulsante che la vuole.

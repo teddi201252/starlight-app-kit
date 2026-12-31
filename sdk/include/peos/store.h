@@ -156,6 +156,9 @@ uint32_t store_path_rights(const store_rights_t *r, uint32_t i);
 
 /* Versions as "1.10.2": <0, 0, >0 as a is before, the same as, after b. */
 int store_version_cmp(const char *a, const char *b);
+// This PeOS runs what asks for min_peos: a release candidate ("1.0.0-rc1",
+// older than 1.0.0) has what 1.0.0 has.
+int store_peos_enough(const char *peos, const char *min_peos);
 
 /* data signed with the private key whose public key (PEM) is pub_pem: 1
  * yes, 0 no (or anything that cannot be read). */

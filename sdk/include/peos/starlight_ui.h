@@ -163,7 +163,7 @@ typedef enum {
 
 #define SLUI_SDK_VERSION_MAJOR 1u
 #define SLUI_SDK_VERSION_MINOR 0u
-#define SLUI_SDK_VERSION_PATCH 48u
+#define SLUI_SDK_VERSION_PATCH 49u
 #define SLUI_SDK_VERSION_U32 ((SLUI_SDK_VERSION_MAJOR << 16) | (SLUI_SDK_VERSION_MINOR << 8) | SLUI_SDK_VERSION_PATCH)
 
 #define SLUI_PROTOCOL_VERSION 1u
@@ -1442,6 +1442,13 @@ uint32_t slui_clipboard_kind(void);
 // PEOS_GAMEPAD_RUMBLE_MAX_MS; 0 stops it): only while the window is active,
 // and it stops when the window stops being active or the app ends.
 void slui_gamepad_listen(int on);
+// The app can be open more than once (SLUI SDK 1.0.49): with 1, "New window"
+// in the dock's menu and the wheel on its tile start it again, each window a
+// process of its own with the same rights. Say it once, at the start, if two
+// of the app at the same time spoil nothing: what they both write (settings,
+// a list of recent files) is read again just before it is written. An app
+// that does not say it stays one: opened again, its window comes in front.
+void slui_many_windows(int on);
 // The gestures (SLUI SDK 1.0.35, docs/gesture-plan.md phase 5): with 1, a
 // gesture drawn while the app's window is in front comes to it as a
 // SLUI_EVENT_GESTURE instead of doing its action (Settings records one);

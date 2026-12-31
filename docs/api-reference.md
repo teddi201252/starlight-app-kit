@@ -363,6 +363,12 @@ press on them gives them the keyboard: the typed characters then come as
 `SLUI_EVENT_KEY_DOWN` as always. An app without pixels gets the characters
 too while none of its controls has the keyboard (SDK 1.0.11).
 
+**More than one window** (SDK 1.0.49, PeOS 1.0.0). Call `slui_many_windows(1)`
+at the start and the dock offers "New window" for your app: each window is your
+program started again, with the same rights and its own memory. Say it only if
+two of them spoil nothing: read a file you both write again just before you
+write it. An app that does not say it stays one window.
+
 **A folder the user chooses** (SDK 1.0.48, PeOS 1.0.0). Your app reads only
 the folders in its `paths`. For any other, do not ask for the whole disk: ask
 the user, when they press the button that needs it.
