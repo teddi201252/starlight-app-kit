@@ -94,12 +94,17 @@ typedef struct {
  * 0/1/2 (-1: none) and up to PEOS_SPAWN_MAX_FDS more descriptors. The
  * capability ceiling and the path scope of the one-shot calls before it
  * (spawn_set_caps, spawn_set_paths) apply as to spawnv. */
+/* flags. PEOS_SPAWN_FAMILY: the child heads a family. Every program it starts,
+ * and every one those start, is in it for good, whoever outlives whom; when the
+ * head ends, in any way, they all end. So one peos_proc_end stops a command
+ * with all it left behind. */
+#define PEOS_SPAWN_FAMILY 0x1u
 #define PEOS_SPAWN_ARGS_MAX  (256u * 1024u)
 #define PEOS_SPAWN_ARGV_MAX  8192u   /* argc + envc */
 typedef struct {
     uint64_t path;       /* the program */
     uint32_t path_len;   /* 1..PEOS_PATH_MAX - 1 (peos/fs_abi.h) */
-    uint32_t flags;      /* 0 */
+    uint32_t flags;      /* PEOS_SPAWN_* or 0 */
     uint64_t args;       /* argc + envc strings, or 0 */
     uint32_t args_len;
     uint32_t argc;

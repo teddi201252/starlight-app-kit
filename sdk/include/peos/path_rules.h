@@ -19,6 +19,7 @@ static const struct {
 } peos_path_private[] = {
     { "/system/config/wifi", PEOS_PATH_RIGHTS_ALL },
     { "/system/config/bluetooth", PEOS_PATH_RIGHTS_ALL },
+    { "/system/config/remote", PEOS_PATH_RIGHTS_ALL },
     { "/starlight/config/pegasus", PEOS_PATH_RIGHTS_ALL },
     { "/starlight/config/pegasus_bookmarks", PEOS_PATH_RIGHTS_ALL },
     { "/starlight/config/grants", PEOS_PATH_RIGHTS_ALL },   /* what the user gave each app */
