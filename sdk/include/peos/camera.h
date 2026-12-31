@@ -89,6 +89,7 @@ typedef struct {
 /* peos_camera_shm_t.ended */
 #define PEOS_CAMERA_END_NONE 0u
 #define PEOS_CAMERA_END_GONE 1u       /* the camera went (unplugged) */
+#define PEOS_CAMERA_END_TAKEN 3u      /* who opened it took it back (peos_capture_leash) */
 #define PEOS_CAMERA_END_FAILED 2u     /* it could not start (the device refused the format, no bandwidth) */
 
 typedef struct {

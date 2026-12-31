@@ -451,6 +451,14 @@ int64_t peos_hid_create(const struct peos_hid_create_info *info);
 // The cameras (peos/camera.h): at most max written into out; how many
 // there are, or -1. Needs no right.
 int64_t peos_camera_list(peos_camera_info_t *out, uint32_t max);
+/* Taking back a microphone or a camera given to another process: a leash on
+ * the stream of fd (peos_mic_open, peos_audio_capture_open, peos_camera_open).
+ * When the leash is closed, or this process ends, the stream ends for every
+ * program that has it, however many copies there are: nothing more to read,
+ * the camera off and free for others. It does not keep the stream open by
+ * itself: PEOS_WAIT_READ on it says that the last copy is closed. It cannot be
+ * sent to another process. -1: not such a descriptor, or already over. */
+int64_t peos_capture_leash(int64_t fd);
 // A camera opened with a format (needs "camera"): its id from the list, a
 // fourcc, a size it gives, the frames a second wanted (0: its default; the
 // nearest it allows) -> a descriptor waited on with PEOS_WAIT_READ (a new
