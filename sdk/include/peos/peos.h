@@ -167,6 +167,8 @@ int64_t peos_proc_memory(uint64_t pid);
 /* The CPU time (ns) a thread of this process has run (tid from
  * peos_thread_spawn; 0: the calling thread), or -1 (no such thread here). */
 int64_t peos_thread_cpu_ns(uint64_t tid);
+/* The same for the whole process: all its threads, the ended ones too. */
+int64_t peos_proc_cpu_ns(void);
 /* Another thread of this process (tid from peos_thread_spawn) stopped where
  * its registers are saved, waiting until it is; suspensions add up, and it
  * goes on when each is undone. Its user registers while it is stopped
@@ -530,6 +532,7 @@ void *peos_memcpy(void *dst, const void *src, size_t n);
 #define PEOS_O_TRUNC 0x2u
 #define PEOS_O_WRITE 0x4u
 #define PEOS_O_NEW   0x8u  // with CREAT: only if the name is not there, not even as a link; of two at once, one makes it
+#define PEOS_O_APPEND 0x10u // with WRITE: every write goes at the file's end as it is then, whoever else writes there
 #define PEOS_FD_NONBLOCK_BIT (1ull << 63)
 
 #define PEOS_RMDIR_RECURSIVE 0x1u

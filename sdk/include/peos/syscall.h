@@ -161,7 +161,7 @@ enum {
     PEOS_SYS_hid_create = 154,       // rdi=peos_hid_create_t* -> fd: write input reports, read peos_hid_output_t, wait READ; or -1 (bluetooth; peos/hid.h)
     PEOS_SYS_shm_view = 155,         // rdi=fd, rsi=offset, rdx=addr, rcx=len, r8=PEOS_PROT_*, r9=PEOS_MAP_FIXED or 0 -> addr, or -1 (descriptor's MAP; peos/peos.h)
     PEOS_SYS_shm_resize = 156,       // rdi=fd, rsi=len -> 0/-1 (shm; a descriptor with WR, no mapping or view of it)
-    PEOS_SYS_thread_cpu_ns = 157,    // rdi=thread id (0: the caller) -> ns of CPU it ran, or -1 (not a thread of this process)
+    PEOS_SYS_thread_cpu_ns = 157,    // rdi=thread id (0: the caller; PEOS_THREADS_ALL: the whole process) -> ns of CPU it ran, or -1 (not a thread of this process)
     PEOS_SYS_camera_list = 158,      // rdi=peos_camera_info_t*, rsi=max -> how many cameras there are, or -1 (peos/camera.h)
     PEOS_SYS_camera_open = 159,      // rdi=camera id, rsi=fourcc, rdx=width, rcx=height, r8=fps (0: default) -> fd, wait READ; or -1, PEOS_CAMERA_ERR_* (camera)
     PEOS_SYS_camera_map = 160,       // rdi=camera fd, rsi=peos_shm_map_t* -> 0/-1: its frames' region mapped (peos/camera.h)

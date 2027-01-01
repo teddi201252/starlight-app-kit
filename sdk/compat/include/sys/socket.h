@@ -71,6 +71,7 @@ struct linger {
 #define SO_SNDBUF 7
 #define SO_RCVBUF 8
 #define SO_KEEPALIVE 9
+#define SO_OOBINLINE 10
 #define SO_LINGER 13
 #define SO_REUSEPORT 15
 #define SO_RCVTIMEO 20

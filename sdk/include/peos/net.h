@@ -14,7 +14,9 @@ extern "C" {
  *     peos_udp_hdr_t (destination when sending, source when receiving).
  *   TCP connection: messages are pieces of the stream. An empty message from
  *     netd is the end of the stream; the channel closing without it is an
- *     error (reset, timeout). Closing it closes the connection.
+ *     error (reset, timeout). An empty message to netd is the end of what
+ *     the client sends (net_tcp_shutdown): it goes on reading. Closing it
+ *     closes the connection.
  * TCP_LISTEN (docs/pegasus-devtools-plan.md, phase 1; needs "net.listen")
  * answers with a listener, a channel of its own too: every connection that
  * finishes its handshake on that port comes on it as one net_tcp_accepted_t
@@ -22,6 +24,8 @@ extern "C" {
  * TCP_CONNECT's). NET_OP_TCP_UNLISTEN goes on the listener itself; netd
  * then closes its end. Closing the listener (or the process ending) stops
  * the listening too; connections already accepted stay.
+ * 127.0.0.1 (every 127.x) is this machine: always there, with a card or
+ * not, and nothing from outside reaches what listens on it.
  * The functions below wrap all of it. */
 
 #include <stddef.h>
@@ -47,9 +51,17 @@ enum {
      * other operations are about the interface in use (the default route). */
     NET_OP_IF_GET = 12,      /* port = index -> net_if_rep_t (not net_rep_t); NET_ERR past the last */
     NET_OP_IF_CONFIG_SET = 13,/* port = index, reserved = 1: DHCP, 0: cfg by hand */
-    NET_OP_TCP_LISTEN = 14,  /* port (needs "net.listen") -> listener */
+    /* ip (0.0.0.0: every address of this machine), port (needs "net.listen")
+     * -> listener. reserved = NET_TCP_HOLD: the port is only held (no right
+     * needed; port 0: a free one, in the reply), until TCP_START; with
+     * NET_TCP_REUSE also a port that connections still open have. */
+    NET_OP_TCP_LISTEN = 14,
     NET_OP_TCP_UNLISTEN = 15,/* sent on the listener, not on "net": stop listening */
+    NET_OP_TCP_START = 16,   /* sent on a listener that holds its port: a net_rep_t comes back on it, then connections (needs "net.listen") */
 };
+
+#define NET_TCP_HOLD 1u
+#define NET_TCP_REUSE 2u
 
 /* On a listener: a connection came, attached as fds[0]. */
 typedef struct {
@@ -57,6 +69,7 @@ typedef struct {
     uint8_t ip[4];           /* the peer */
     uint16_t port;           /* the peer's port */
     uint16_t local_port;     /* the port listened on */
+    uint8_t local_ip[4];     /* the address of this machine the peer called */
 } net_tcp_accepted_t;
 
 /* A network interface: one card, its link and its address. */
@@ -133,6 +146,9 @@ typedef struct {
 int64_t net_udp_open(uint16_t port);
 /* The same, and the port netd gave (port 0: any free one). */
 int64_t net_udp_open_port(uint16_t port, uint16_t *out_port);
+/* The same, for one address of this machine only (NULL or 0.0.0.0: all);
+ * NET_ERR_NO_ADDRESS: not one of this machine's. */
+int64_t net_udp_open_at(const uint8_t ip[4], uint16_t port, uint16_t *out_port);
 int64_t net_udp_send(int64_t conn, const uint8_t ip[4], uint16_t port, const void *buf, size_t len);
 /* -> payload bytes, 0 on timeout, -1 on error. */
 int64_t net_udp_recv(int64_t conn, void *buf, size_t cap, uint8_t src_ip[4], uint16_t *src_port,
@@ -147,8 +163,16 @@ int64_t net_tcp_connect(const uint8_t ip[4], uint16_t port, uint64_t timeout_ns)
  * attempt is closed. To give it up: peos_fclose. */
 int64_t net_tcp_connect_start(const uint8_t ip[4], uint16_t port, uint64_t timeout_ns);
 int64_t net_tcp_connect_done(int64_t attempt);
+/* The same two, with our own end: local_port (0: any) asked for at the
+ * start (NET_ERR_REFUSED: in use), and the address and port it got. */
+int64_t net_tcp_connect_start_from(uint16_t local_port, const uint8_t ip[4], uint16_t port, uint64_t timeout_ns);
+int64_t net_tcp_connect_done_local(int64_t attempt, uint8_t local_ip[4], uint16_t *local_port);
 /* Blocks until all of it is queued. -> len or -1. */
 int64_t net_tcp_send(int64_t conn, const void *buf, size_t len);
+/* What there is room for now -> bytes queued (> 0), NET_ERR_AGAIN when there
+ * is none (PEOS_WAIT_WRITE on the connection is ready when there is again),
+ * or -1 (connection broken). */
+int64_t net_tcp_send_nb(int64_t conn, const void *buf, size_t len);
 /* -> bytes (at most cap), 0 at the end of the stream, NET_ERR_TIMEOUT, or -1
  * (connection broken). Bytes of a piece that did not fit wait for the next
  * call: give the same buffer state per connection (see net_tcp_reader_t). */
@@ -160,6 +184,11 @@ typedef struct {
 } net_tcp_reader_t;
 void net_tcp_reader_init(net_tcp_reader_t *r, int64_t conn);
 int64_t net_tcp_read(net_tcp_reader_t *r, void *out, size_t cap, uint64_t timeout_ns);
+/* The end of what we send: the peer reads the end of the stream once it has
+ * the rest. Reading goes on. -> 0, or -1 (connection broken). */
+int net_tcp_shutdown(int64_t conn);
+/* The same, not waiting: NET_ERR_AGAIN when the connection is full now. */
+int net_tcp_shutdown_nb(int64_t conn);
 /* Closes a connection (the same as peos_fclose): what was sent still goes,
  * then the end of the stream. */
 void net_tcp_close(int64_t conn);
@@ -171,9 +200,9 @@ void net_tcp_close(int64_t conn);
  *   listened on), NET_ERR_BUSY (netd has no room), NET_ERR (port 0).
  *   The listener is a descriptor: peos_wait on it with PEOS_WAIT_READ is
  *   ready when a connection is waiting to be accepted (or when netd is gone:
- *   then net_tcp_accept returns -1). Up to 16 finished connections wait
- *   there, and up to 4 handshakes at once per port; beyond that new ones are
- *   reset.
+ *   then net_tcp_accept returns -1). Up to 256 finished connections wait
+ *   there, and up to 128 handshakes at once per port; beyond that new ones
+ *   are reset.
  * net_tcp_accept -> a connection (net_tcp_send, net_tcp_reader_init +
  *   net_tcp_read, net_tcp_close, exactly like net_tcp_connect's), or
  *   NET_ERR_AGAIN when none is waiting (it never blocks), or -1 when the
@@ -193,6 +222,18 @@ void net_tcp_close(int64_t conn);
 int64_t net_tcp_listen(uint16_t port);
 int64_t net_tcp_accept(int64_t listener);
 int64_t net_tcp_accept_peer(int64_t listener, uint8_t peer_ip[4], uint16_t *peer_port);
+/* The same, and everything netd says of it (addresses and ports of both ends). */
+int64_t net_tcp_accept_info(int64_t listener, net_tcp_accepted_t *out);
+/* In two steps, and on one address: net_tcp_bind holds a port (0: a free
+ * one, told in *out_port) of `ip` (NULL or 0.0.0.0: every address of this
+ * machine; 127.0.0.1: only programs of this machine will reach it), no right
+ * needed -> a listener, NET_ERR_REFUSED (in use) or NET_ERR_NO_ADDRESS (not
+ * an address of this machine). reuse: a port that only connections still open
+ * have is not in use (a server started again). net_tcp_bound_listen starts taking
+ * connections on it -> NET_OK or NET_ERR_DENIED (no "net.listen").
+ * net_tcp_unlisten gives the port back. */
+int64_t net_tcp_bind(const uint8_t ip[4], uint16_t port, int reuse, uint16_t *out_port);
+int net_tcp_bound_listen(int64_t listener);
 void net_tcp_unlisten(int64_t listener);
 
 int net_resolve(const char *name, uint8_t out_ip[4], uint64_t timeout_ns);

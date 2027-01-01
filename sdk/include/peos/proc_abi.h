@@ -11,6 +11,8 @@
 
 #define PEOS_PROC_NAME_MAX 32u
 #define PEOS_PROC_MAX 64u
+/* Not a thread: every thread of the calling process (PEOS_SYS_thread_cpu_ns). */
+#define PEOS_THREADS_ALL 0xFFFFFFFFu
 
 #define PEOS_PROC_APP     (1u << 0)   /* started from an app bundle (*.app/app.bin) */
 #define PEOS_PROC_KILLING (1u << 1)   /* asked to end, not dead yet */
