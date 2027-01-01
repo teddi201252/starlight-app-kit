@@ -1,6 +1,13 @@
 #pragma once
 
-extern int errno;
+/* One for the program; in a port, one for each thread (libpeos-compat has its
+ * own peos_errno_at), so that what open or read says reaches who called. */
+#ifdef __cplusplus
+extern "C"
+#endif
+int *peos_errno_at(void);
+#define errno (*peos_errno_at())
+#define PEOS_ERRNO_AT 1
 
 #define EPERM 1
 #define ENOENT 2

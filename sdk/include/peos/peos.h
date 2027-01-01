@@ -346,6 +346,9 @@ uint64_t peos_time(void);
 // user's): peos_time() and peos_time_wall_ns().
 uint64_t peos_time_ns(void);
 uint64_t peos_time_wall_ns(void);
+// The time zone the user chose in Settings, by its IANA name ("Europe/Rome");
+// "UTC" when it is not a known one. localtime() is already in it.
+const char *peos_timezone(void);
 // Sets the wall clock (unix nanoseconds, UTC) and the computer's clock. 0, or
 // -1 (no "time" capability, or a time before 2020).
 int64_t peos_time_set(uint64_t unix_ns);

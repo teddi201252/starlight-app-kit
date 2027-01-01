@@ -1,5 +1,8 @@
 /* libpeos-compat: dlfcn. PeOS programs are static: nothing is loaded at
- * run time (dlopen NULL, dlerror says so). */
+ * run time (dlopen NULL, dlerror says so). dlsym finds the functions of a
+ * program that carries a table of their names: peos_dl_symbols, sorted by
+ * name in C's order, made when it is linked
+ * (userland/ports/openjdk/dltable.sh); dlopen(NULL) is that program. */
 #pragma once
 
 #define RTLD_LAZY 0x1
@@ -17,6 +20,11 @@ typedef struct {
     const char *dli_sname;
     void *dli_saddr;
 } Dl_info;
+
+typedef struct {
+    const char *name;
+    void *addr;
+} peos_dl_symbol_t;
 
 #ifdef __cplusplus
 extern "C" {
