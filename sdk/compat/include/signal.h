@@ -1,5 +1,7 @@
-/* libpeos-compat: signals. PeOS has none: a handler is kept and never
- * called; raise(SIGABRT) and the like end the process. */
+/* libpeos-compat: signals. PeOS has none: a handler is kept and called only
+ * by raise(), except SIGSEGV, SIGBUS, SIGFPE and SIGILL, which a thread's own
+ * faults are (faults.c, with the "jit" capability). raise(SIGABRT) and the
+ * like end the process. */
 #pragma once
 #include <sys/types.h>
 typedef int sig_atomic_t;
@@ -27,7 +29,7 @@ typedef unsigned long sigset_t;
 #define SIGUSR2 12
 #define NSIG 32
 /* The fault's details, for code that declares a handler of the sa_sigaction
- * kind: nothing fills it on PeOS yet (no signals arrive). waitid fills
+ * kind (faults.c fills it, with a ucontext_t). waitid fills
  * si_pid, si_code (CLD_*) and si_status for a child that ended. */
 typedef struct {
     int si_signo;
@@ -38,6 +40,22 @@ typedef struct {
     unsigned si_uid;
     int si_status;
 } siginfo_t;
+#define SI_KERNEL 0x80
+#define SEGV_MAPERR 1
+#define SEGV_ACCERR 2
+#define BUS_ADRALN 1
+#define BUS_ADRERR 2
+#define BUS_OBJERR 3
+#define FPE_INTDIV 1
+#define FPE_INTOVF 2
+#define FPE_FLTDIV 3
+#define FPE_FLTOVF 4
+#define FPE_FLTUND 5
+#define FPE_FLTRES 6
+#define FPE_FLTINV 7
+#define FPE_FLTSUB 8
+#define ILL_ILLOPC 1
+#define ILL_ILLOPN 2
 #define CLD_EXITED 1
 #define CLD_KILLED 2
 #define CLD_DUMPED 3
@@ -45,9 +63,9 @@ typedef struct {
 #define CLD_STOPPED 5
 #define CLD_CONTINUED 6
 /* sigaction (gnu_make.c): the handler is signal()'s, the flags and mask
- * kept. A handler runs when the program raises the signal itself, and
- * SIGCHLD's when a child of posix_spawn ends during pselect: no other
- * signal arrives on PeOS. */
+ * kept. A handler runs when the program raises the signal itself, for a
+ * thread's own faults, and SIGCHLD's when a child of posix_spawn ends during
+ * pselect: no other signal arrives on PeOS. */
 struct sigaction {
     union {
         sighandler_t sa_handler;
@@ -96,6 +114,21 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *old);
 int sigpending(sigset_t *set);
 int pthread_sigmask(int how, const sigset_t *set, sigset_t *old);   /* the same, for one thread */
 int sigaction(int sig, const struct sigaction *act, struct sigaction *old);
+/* Where a fault's handler set with SA_ONSTACK runs, for the calling thread:
+ * at least 16 KB, or the thread's own stack is used. */
+#ifndef __PEOS_STACK_T
+#define __PEOS_STACK_T
+typedef struct {
+    void *ss_sp;
+    int ss_flags;
+    unsigned long ss_size;
+} stack_t;
+#endif
+#define SS_ONSTACK 1
+#define SS_DISABLE 2
+#define MINSIGSTKSZ 2048
+#define SIGSTKSZ 32768
+int sigaltstack(const stack_t *ss, stack_t *old);
 int sigsuspend(const sigset_t *mask);
 int sigisemptyset(const sigset_t *set);
 int killpg(pid_t pgrp, int sig);

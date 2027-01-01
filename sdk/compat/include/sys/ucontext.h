@@ -1,8 +1,9 @@
 /* libpeos-compat: <sys/ucontext.h> (1.0.0 phase 13: JavaScriptCore reads a
  * thread's registers in this shape). The x86-64 registers in Linux's order
  * and names (REG_RAX...), so ports index them the usual way. PeOS has no
- * signals: nothing hands a ucontext_t to a handler; JavaScriptCore fills
- * an mcontext_t from peos_thread_regs. */
+ * signals: a handler of a thread's own faults gets one (faults.c), and what
+ * it writes in gregs is where the thread goes on; JavaScriptCore fills an
+ * mcontext_t from peos_thread_regs. */
 #pragma once
 #include <signal.h>
 

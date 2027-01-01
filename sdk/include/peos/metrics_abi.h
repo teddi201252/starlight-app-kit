@@ -9,7 +9,7 @@
  * per power of two, ~12% resolution). Convert with tsc_hz; it is 0 when the
  * kernel could not determine the TSC frequency. */
 
-#define PEOS_METRICS_ABI_VERSION 7u
+#define PEOS_METRICS_ABI_VERSION 8u
 #define PEOS_METRICS_SYSCALL_SLOTS 128u
 #define PEOS_METRICS_HIST_BUCKETS 256u
 #define PEOS_METRICS_TASKS 16u
@@ -57,6 +57,7 @@ typedef struct {
     uint64_t exceptions;            /* CPU exceptions (vectors 0..31) */
     uint64_t page_faults;
     uint64_t page_faults_stack_grow;/* user stack growth handled transparently */
+    uint64_t faults_handed;         /* faults handed to the program's own handler (fault_abi.h) */
     uint64_t irq_timer;
     uint64_t irq_input;
     uint64_t irq_audio;
